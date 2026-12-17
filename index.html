@@ -1261,7 +1261,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         let currentConfirmCallback = null;
         let supabaseConfig = null;
         let supabaseClient = null;
-        let realtimeChannel = null;
+        let autoSyncListenersBound = false;
         let isSyncing = false;
         let lastSyncStatus = 'idle'; // 'idle' | 'syncing' | 'ok' | 'error'
         let lastSyncError = '';
@@ -1738,10 +1738,6 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         }
 
         function initSupabaseClient() {
-            if (realtimeChannel && supabaseClient) {
-                try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
-                realtimeChannel = null;
-            }
             supabaseClient = null;
             if (!isSupabaseConnected()) return null;
 
@@ -1759,24 +1755,6 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 }
             }
             return supabaseClient;
-        }
-
-        function subscribeSupabaseRealtime() {
-            if (!supabaseClient) return;
-            if (realtimeChannel) {
-                try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
-                realtimeChannel = null;
-            }
-            try {
-                realtimeChannel = supabaseClient
-                    .channel('tagihanku-realtime-sync')
-                    .on('postgres_changes', { event: '*', schema: 'public', table: SUPABASE_TABLE }, () => {
-                        syncFromSupabase({ silent: true });
-                    })
-                    .subscribe();
-            } catch (e) {
-                // Jika Realtime tidak aktif di project Supabase, polling otomatis tetap berjalan
-            }
         }
 
         function loadSupabaseConfig() {
@@ -2127,13 +2105,15 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         function startAutoSyncListeners() {
             if (syncIntervalId) clearInterval(syncIntervalId);
 
-            subscribeSupabaseRealtime();
-
+            // Sinkronisasi otomatis melalui HTTPS (tanpa WebSocket agar bebas SecurityError di Canvas & hemat baterai HP)
             syncIntervalId = setInterval(() => {
                 if (isSupabaseConnected() && document.visibilityState === 'visible') {
                     syncFromSupabase({ silent: true });
                 }
-            }, 12000);
+            }, 10000);
+
+            if (autoSyncListenersBound) return;
+            autoSyncListenersBound = true;
 
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible' && isSupabaseConnected()) {
