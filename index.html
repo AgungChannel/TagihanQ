@@ -11,9 +11,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Tagihanku">
-    <link id="faviconLink" rel="icon" type="image/png">
-    <link id="appleTouchIcon" rel="apple-touch-icon">
-    <link id="pwaManifestLink" rel="manifest">
+    <link id="faviconLink" rel="icon" type="image/png" href="./icon-512.png">
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="./icon-512.png">
+    <link id="pwaManifestLink" rel="manifest" href="./manifest.json">
 
     <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,17 +44,17 @@
         }
     </script>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-300 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-300 min-h-screen flex flex-col overflow-x-hidden">
 
     <!-- =========================================================
-         HEADER / NAVBAR ATAS (Sticky Glassmorphism)
+         HEADER / NAVBAR ATAS (Sticky Glassmorphism — 1 Layar Penuh di HP)
     ========================================================== -->
-    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-lg border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
             <!-- Brand Logo (Hanya Lingkaran + Teks Tagihanku) -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                 <button type="button" onclick="triggerLogoUpload()" title="Klik untuk ganti / muat foto logo"
-                    class="group relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden ring-2 ring-white dark:ring-slate-700 shadow-md shrink-0 bg-stone-100 focus:outline-none focus:ring-indigo-500 transition active:scale-95">
+                    class="group relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden ring-2 ring-white dark:ring-slate-700 shadow-md shrink-0 bg-stone-100 focus:outline-none focus:ring-indigo-500 transition active:scale-95">
                     <!-- Fallback SVG Ilustrasi Presisi Lingkaran Foto Bulan & Taman -->
                     <svg id="brandLogoSvg" viewBox="0 0 200 200" class="w-full h-full block" aria-label="Logo Tagihanku">
                         <defs>
@@ -149,70 +149,72 @@
 
                     <!-- Teks "Tagihanku" Menyatu Rapi di Bagian Bawah Lingkaran -->
                     <span class="pointer-events-none absolute inset-x-0 bottom-0.5 flex items-center justify-center">
-                        <span class="px-1.5 py-[1px] rounded-full bg-slate-900/70 backdrop-blur-[2px] text-[7.5px] sm:text-[8.5px] font-extrabold tracking-wide text-white shadow-sm leading-tight">
+                        <span class="px-1 sm:px-1.5 py-[1px] rounded-full bg-slate-900/75 backdrop-blur-[2px] text-[6.5px] sm:text-[8px] font-extrabold tracking-wide text-white shadow-sm leading-tight">
                             Tagihanku
                         </span>
                     </span>
                 </button>
                 <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoFileChange(event)">
 
-                <div>
-                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
                         Tagihanku
                     </h1>
-                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">
-                        Catat Air, Listrik, Laundry &amp; Lainnya
+                    <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                        <span class="sm:hidden">Air • Listrik • Laundry</span>
+                        <span class="hidden sm:inline">Catat Air, Listrik, Laundry &amp; Lainnya</span>
                     </p>
                 </div>
             </div>
 
-            <!-- Tombol Aksi Header -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Tombol Status Cloud Sync (Supabase) — Selalu Terlihat di HP & Laptop -->
+            <!-- Tombol Aksi Header (Ringkas di HP, Lengkap di Laptop) -->
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <!-- Tombol Status Cloud Sync (Supabase) — Selalu Muat 1 Baris di HP -->
                 <div class="inline-flex items-center gap-1">
                     <button type="button" id="headerCloudBtn" onclick="openSupabaseModal()" title="Sinkronisasi Cloud Supabase (HP & Laptop)"
-                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition active:scale-95">
+                        class="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition active:scale-95">
                         <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-                        <span id="headerCloudText">Lokal</span>
+                        <span id="headerCloudTextShort" class="sm:hidden">Lokal</span>
+                        <span id="headerCloudTextFull" class="hidden sm:inline">Lokal</span>
                     </button>
                     <button type="button" id="headerQuickSyncBtn" onclick="syncFromSupabase({ silent: false })" title="Tarik data terbaru dari Cloud sekarang"
-                        class="hidden p-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 transition active:scale-95">
+                        class="hidden p-1.5 sm:p-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 transition active:scale-95">
                         <svg id="headerQuickSyncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                         </svg>
                     </button>
                 </div>
 
-                <!-- Tombol Salin Rekap (WhatsApp Ready) -->
+                <!-- Tombol Salin Rekap (Desktop/Tablet di Header; di HP tersedia di bar cepat & Pengaturan) -->
                 <button type="button" onclick="openRecapTextModal()" title="Salin Rekap Teks"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 transition active:scale-95">
+                    class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
                     </svg>
-                    <span class="hidden sm:inline">Rekap Teks</span>
+                    <span>Rekap Teks</span>
                 </button>
 
-                <!-- Tombol Export Excel (.xlsx) -->
+                <!-- Tombol Export Excel (.xlsx) (Desktop/Tablet di Header; di HP tersedia di bar cepat & Pengaturan) -->
                 <button type="button" onclick="exportToExcel()" title="Unduh Laporan Excel (.xlsx)"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 transition active:scale-95">
+                    class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                     </svg>
-                    <span class="hidden sm:inline">Excel (.xlsx)</span>
+                    <span>Excel (.xlsx)</span>
                 </button>
 
-                <!-- Tombol Pengaturan Data (Reset / Contoh Data) -->
-                <button type="button" onclick="openDataModal()" title="Kelola Data"
-                    class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition active:scale-95">
+                <!-- Tombol Pengaturan Data (Selalu Terlihat di HP & Laptop) -->
+                <button type="button" onclick="openDataModal()" title="Kelola Data & Menu"
+                    class="p-1.5 sm:p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition active:scale-95">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
                 </button>
 
-                <!-- Toggle Dark / Light Mode -->
+                <!-- Toggle Dark / Light Mode (Selalu Terlihat di HP & Laptop) -->
                 <button type="button" onclick="toggleTheme()" id="themeToggleBtn" title="Ganti Tema Gelap/Terang"
-                    class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition active:scale-95">
+                    class="p-1.5 sm:p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition active:scale-95">
                     <!-- Icon Matahari (Muncul saat Dark Mode) -->
                     <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
@@ -229,36 +231,54 @@
     <!-- =========================================================
          KONTEN UTAMA (Grid Responsif HP & Laptop)
     ========================================================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-28 lg:pb-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-28 lg:pb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
             <!-- =====================================================
                  KOLOM KIRI (Laptop: Sticky Form | HP: Tab "Catat")
             ====================================================== -->
-            <section id="sectionForm" class="lg:col-span-4 lg:sticky lg:top-22 space-y-5">
+            <section id="sectionForm" class="lg:col-span-4 lg:sticky lg:top-22 space-y-4 sm:space-y-5">
 
                 <!-- Banner Ringkas Bulan Ini Khusus HP di Tampilan Catat -->
                 <div class="lg:hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 p-4 text-white shadow-glow">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-indigo-100 font-medium" id="mobileCurrentMonthLabel">Total Bulan Ini</p>
-                            <p class="text-2xl font-extrabold tracking-tight mt-0.5" id="mobileCurrentMonthTotal">Rp 0</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs text-indigo-100 font-medium truncate" id="mobileCurrentMonthLabel">Total Bulan Ini</p>
+                            <p class="text-2xl font-extrabold tracking-tight mt-0.5 truncate" id="mobileCurrentMonthTotal">Rp 0</p>
                         </div>
                         <button type="button" onclick="switchMobileView('ringkasan')"
-                            class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold backdrop-blur-sm transition">
+                            class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold backdrop-blur-sm whitespace-nowrap shrink-0 transition">
                             Lihat Rekap &rarr;
                         </button>
                     </div>
                 </div>
 
+                <!-- Tombol Cepat Ekspor Khusus HP (Agar Header Tetap Rapi 1 Layar) -->
+                <div class="md:hidden grid grid-cols-2 gap-2">
+                    <button type="button" onclick="openRecapTextModal()"
+                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 active:scale-95 transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        <span>Salin Rekap WA</span>
+                    </button>
+                    <button type="button" onclick="exportToExcel()"
+                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 active:scale-95 transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>Unduh Excel (.xlsx)</span>
+                    </button>
+                </div>
+
                 <!-- Kartu Form Input Pengeluaran -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/70 dark:border-slate-800">
-                    <div class="flex items-center justify-between mb-5">
-                        <div>
-                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Catat Tagihan</h2>
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-soft border border-slate-200/70 dark:border-slate-800">
+                    <div class="flex items-center justify-between gap-2 mb-4 sm:mb-5">
+                        <div class="min-w-0">
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Catat Tagihan</h2>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih jenis, isi tanggal &amp; nominal bayar</p>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-300">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-300">
                             Otomatis Rekap
                         </span>
                     </div>
@@ -408,6 +428,24 @@
                  KOLOM KANAN (Dashboard Rekap Lengkap)
             ====================================================== -->
             <section id="sectionDashboard" class="lg:col-span-8 space-y-5">
+
+                <!-- Tombol Cepat Ekspor Khusus HP di Tab Rekap -->
+                <div class="md:hidden grid grid-cols-2 gap-2">
+                    <button type="button" onclick="openRecapTextModal()"
+                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 active:scale-95 transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        <span>Salin Rekap WA</span>
+                    </button>
+                    <button type="button" onclick="exportToExcel()"
+                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 active:scale-95 transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>Unduh Excel (.xlsx)</span>
+                    </button>
+                </div>
 
                 <!-- Filter Bar (Tahun, Bulan, Jenis, Pencarian) -->
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-soft border border-slate-200/70 dark:border-slate-800">
@@ -1078,22 +1116,37 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
             <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-                    <p class="font-bold text-slate-800 dark:text-white mb-1">Agar tombol "Install Aplikasi" muncul di Chrome HP:</p>
+                    <p class="font-bold text-slate-800 dark:text-white mb-1">Agar Ikon Launcher di HP &amp; Laptop Sama Persis:</p>
                     <ol class="list-decimal pl-4 space-y-1">
-                        <li>File HTML <b>tidak boleh</b> dibuka dari memori HP (<code class="text-rose-500">file://</code>), melainkan wajib dibuka lewat alamat <b>HTTPS</b>.</li>
-                        <li>Taruh file ini (ubah namanya jadi <b>index.html</b>) dan file <b>sw.js</b> dalam 1 folder.</li>
-                        <li>Drag &amp; drop folder tersebut ke <b>app.netlify.com/drop</b> (gratis, langsung dapat link HTTPS dalam 10 detik).</li>
-                        <li>Buka link HTTPS tersebut di <b>Chrome HP</b> &rarr; ketuk titik tiga <b>(&#8942;)</b> &rarr; pilih <b>Install aplikasi / Tambahkan ke layar utama</b>.</li>
+                        <li>Android &amp; Windows mengunci ikon shortcut saat instalasi dari file statis di server (bukan dari ganti logo di dalam aplikasi).</li>
+                        <li>Unduh 3 file di bawah (<b>icon-512.png</b>, <b>manifest.json</b>, <b>sw.js</b>) lalu taruh bersama <b>index.html</b> di proyek Vercel Anda &amp; deploy ulang.</li>
+                        <li>Hapus shortcut Tagihanku lama di HP/Laptop, lalu <b>Install ulang</b> dari Chrome &rarr; ikon launcher di HP &amp; Laptop akan sama persis!</li>
                     </ol>
                 </div>
 
-                <button type="button" onclick="downloadServiceWorkerFile()"
-                    class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                    </svg>
-                    Unduh File sw.js (Untuk Hosting PWA)
-                </button>
+                <div class="grid grid-cols-1 gap-2">
+                    <button type="button" onclick="downloadAppIconPng()"
+                        class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        1. Unduh Ikon Launcher (icon-512.png)
+                    </button>
+                    <button type="button" onclick="downloadManifestFile()"
+                        class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        2. Unduh manifest.json
+                    </button>
+                    <button type="button" onclick="downloadServiceWorkerFile()"
+                        class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        3. Unduh sw.js (Service Worker PWA)
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1114,6 +1167,8 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         const INIT_FLAG_KEY = 'tagihanku_initialized_v1';
         const SUPABASE_CFG_KEY = 'tagihanku_supabase_cfg_v1';
         const SUPABASE_TABLE = 'tagihan_expenses';
+        const LOGO_ROW_ID = 1;
+        const LOGO_ROW_TYPE = '__APP_LOGO__';
 
         // Konfigurasi Supabase bawaan agar HP & Laptop langsung terhubung otomatis tanpa input ulang
         const DEFAULT_SUPABASE_CONFIG = {
@@ -1173,8 +1228,11 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         let currentConfirmCallback = null;
         let supabaseConfig = null;
         let isSyncing = false;
+        let lastSyncStatus = 'idle'; // 'idle' | 'syncing' | 'ok' | 'error'
+        let lastSyncError = '';
         let syncIntervalId = null;
         let deferredPwaPrompt = null;
+        let currentLogoDataUrl = '';
 
         /**
          * =====================================================================
@@ -1288,14 +1346,17 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             const reader = new FileReader();
             reader.onload = function (e) {
                 const img = new Image();
-                img.onload = function () {
+                img.onload = async function () {
                     try {
-                        // Crop otomatis menjadi lingkaran kotak rapi (256x256)
-                        const size = 256;
+                        // Crop otomatis menjadi lingkaran rapi (224x224 JPEG ringan agar cepat sinkron Cloud)
+                        const size = 224;
                         const canvas = document.createElement('canvas');
                         canvas.width = size;
                         canvas.height = size;
                         const ctx = canvas.getContext('2d');
+
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, size, size);
 
                         ctx.beginPath();
                         ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
@@ -1309,11 +1370,21 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                         const sy = (img.height - sSize) / 2;
                         ctx.drawImage(img, sx, sy, sSize, sSize, 0, 0, size, size);
 
-                        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
                         localStorage.setItem(LOGO_KEY, dataUrl);
                         applyBrandLogo(dataUrl);
-                        initPwaManifest(dataUrl);
-                        showToast('Logo lingkaran Tagihanku berhasil diperbarui!', 'success');
+                        await initPwaManifest(dataUrl);
+
+                        if (isSupabaseConnected()) {
+                            const synced = await pushLogoToSupabase(dataUrl);
+                            if (synced) {
+                                showToast('Logo lingkaran diperbarui & tersinkron ke HP/Laptop via Cloud!', 'success');
+                            } else {
+                                showToast('Logo tersimpan di perangkat ini, namun gagal sinkron Cloud.', 'warning');
+                            }
+                        } else {
+                            showToast('Logo lingkaran Tagihanku berhasil diperbarui!', 'success');
+                        }
                     } catch (err) {
                         showToast('Gagal memproses gambar logo.', 'error');
                     }
@@ -1327,6 +1398,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         function applyBrandLogo(src) {
             const imgEl = document.getElementById('brandLogoImg');
             if (!imgEl || !src) return;
+            currentLogoDataUrl = src;
             imgEl.classList.remove('hidden');
             imgEl.src = src;
         }
@@ -1349,49 +1421,115 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             }
         }
 
-        function generateFallbackIconPng() {
-            try {
-                const size = 192;
+        /**
+         * Merender logo lingkaran aktif + badge teks "Tagihanku" menjadi PNG 512x512
+         * agar Favicon, Apple Touch Icon, dan Ikon Launcher PWA identik di HP & Laptop.
+         */
+        function renderAppIconPng(customLogoDataUrl, size = 512) {
+            return new Promise((resolve) => {
                 const canvas = document.createElement('canvas');
                 canvas.width = size;
                 canvas.height = size;
                 const ctx = canvas.getContext('2d');
 
-                ctx.fillStyle = '#4f46e5';
-                ctx.beginPath();
-                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-                ctx.fill();
+                const drawFrameAndText = () => {
+                    // Bingkai lingkaran putih bersih
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(size / 2, size / 2, size / 2 - size * 0.025, 0, Math.PI * 2);
+                    ctx.lineWidth = size * 0.04;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
 
-                ctx.fillStyle = '#e7e1d7';
-                ctx.beginPath();
-                ctx.arc(size / 2, size / 2, size / 2 - 8, 0, Math.PI * 2);
-                ctx.fill();
+                    // Pill gelap & teks "Tagihanku" di bagian bawah lingkaran
+                    const pillW = size * 0.56;
+                    const pillH = size * 0.14;
+                    const pillX = (size - pillW) / 2;
+                    const pillY = size * 0.77;
+                    const r = pillH / 2;
 
-                ctx.fillStyle = '#c4bdb2';
-                ctx.beginPath();
-                ctx.arc(size / 2, size * 0.6, size * 0.34, Math.PI, 0);
-                ctx.fill();
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                    ctx.beginPath();
+                    ctx.moveTo(pillX + r, pillY);
+                    ctx.lineTo(pillX + pillW - r, pillY);
+                    ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + r);
+                    ctx.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - r, pillY + pillH);
+                    ctx.lineTo(pillX + r, pillY + pillH);
+                    ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + r);
+                    ctx.quadraticCurveTo(pillX, pillY, pillX + r, pillY);
+                    ctx.closePath();
+                    ctx.fill();
 
-                ctx.fillStyle = '#65a30d';
-                ctx.fillRect(size * 0.16, size * 0.56, size * 0.68, size * 0.08);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `800 ${Math.round(size * 0.088)}px Inter, system-ui, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('Tagihanku', size / 2, pillY + pillH / 2 + size * 0.004);
+                    ctx.restore();
 
-                ctx.fillStyle = '#b56717';
-                ctx.fillRect(size * 0.12, size * 0.68, size * 0.76, size * 0.1);
+                    try {
+                        resolve(canvas.toDataURL('image/png'));
+                    } catch (e) {
+                        resolve('');
+                    }
+                };
 
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 26px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('Tagihanku', size / 2, size * 0.9);
+                const drawFallbackArtwork = () => {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.clip();
 
-                return canvas.toDataURL('image/png');
-            } catch (e) {
-                return '';
-            }
+                    ctx.fillStyle = '#e7e1d7';
+                    ctx.fillRect(0, 0, size, size);
+
+                    ctx.fillStyle = '#c4bdb2';
+                    ctx.beginPath();
+                    ctx.arc(size / 2, size * 0.58, size * 0.36, Math.PI, 0);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#65a30d';
+                    ctx.fillRect(size * 0.12, size * 0.52, size * 0.76, size * 0.08);
+
+                    ctx.fillStyle = '#f7f5f2';
+                    ctx.fillRect(size * 0.08, size * 0.59, size * 0.84, size * 0.13);
+
+                    ctx.fillStyle = '#b56717';
+                    ctx.fillRect(size * 0.04, size * 0.72, size * 0.92, size * 0.11);
+
+                    ctx.fillStyle = '#e5dfd6';
+                    ctx.fillRect(0, size * 0.83, size, size * 0.17);
+                    ctx.restore();
+
+                    drawFrameAndText();
+                };
+
+                const source = customLogoDataUrl || currentLogoDataUrl || '';
+                if (!source) {
+                    drawFallbackArtwork();
+                    return;
+                }
+
+                const img = new Image();
+                img.onload = () => {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.clip();
+                    ctx.drawImage(img, 0, 0, size, size);
+                    ctx.restore();
+                    drawFrameAndText();
+                };
+                img.onerror = drawFallbackArtwork;
+                img.src = source;
+            });
         }
 
-        function initPwaManifest(customLogoDataUrl) {
+        async function initPwaManifest(customLogoDataUrl) {
             try {
-                const iconUrl = customLogoDataUrl || generateFallbackIconPng();
+                const iconUrl = await renderAppIconPng(customLogoDataUrl, 512);
                 if (iconUrl) {
                     const fav = document.getElementById('faviconLink');
                     const apple = document.getElementById('appleTouchIcon');
@@ -1399,24 +1537,26 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                     if (apple) apple.href = iconUrl;
                 }
 
-                const manifestObj = {
-                    name: 'Tagihanku — Catatan & Rekap Tagihan',
-                    short_name: 'Tagihanku',
-                    description: 'Aplikasi modern mencatat & merekap tagihan Air, Listrik, Laundry & Lainnya',
-                    start_url: './',
-                    display: 'standalone',
-                    background_color: '#f8fafc',
-                    theme_color: '#4f46e5',
-                    icons: iconUrl ? [
-                        { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ] : []
-                };
-
-                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(blob);
-                const linkEl = document.getElementById('pwaManifestLink');
-                if (linkEl) linkEl.href = manifestUrl;
+                // Jika file manifest.json statis belum ada atau logo baru diganti, perbarui link manifest
+                if (customLogoDataUrl && iconUrl) {
+                    const manifestObj = {
+                        name: 'Tagihanku — Catatan & Rekap Tagihan',
+                        short_name: 'Tagihanku',
+                        description: 'Aplikasi modern mencatat & merekap tagihan Air, Listrik, Laundry & Lainnya',
+                        start_url: location.origin + location.pathname,
+                        display: 'standalone',
+                        background_color: '#f8fafc',
+                        theme_color: '#4f46e5',
+                        icons: [
+                            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                        ]
+                    };
+                    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                    const manifestUrl = URL.createObjectURL(blob);
+                    const linkEl = document.getElementById('pwaManifestLink');
+                    if (linkEl) linkEl.href = manifestUrl;
+                }
             } catch (e) {
                 // Abaikan jika browser membatasi manifest dinamis
             }
@@ -1588,7 +1728,8 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         function updateCloudStatusUI() {
             const btn = document.getElementById('headerCloudBtn');
             const dot = document.getElementById('headerCloudDot');
-            const txt = document.getElementById('headerCloudText');
+            const txtShort = document.getElementById('headerCloudTextShort');
+            const txtFull = document.getElementById('headerCloudTextFull');
             const quickSyncBtn = document.getElementById('headerQuickSyncBtn');
 
             const banner = document.getElementById('supaStatusBanner');
@@ -1596,25 +1737,46 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             const connectedActions = document.getElementById('supaConnectedActions');
 
             if (isSupabaseConnected()) {
-                if (btn) {
-                    btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 transition active:scale-95';
+                if (lastSyncStatus === 'error') {
+                    if (btn) {
+                        btn.className = 'inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 transition active:scale-95';
+                    }
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+                    if (txtShort) txtShort.textContent = 'Retry';
+                    if (txtFull) txtFull.textContent = 'Sync Gagal';
+                    if (banner) {
+                        banner.className = 'mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2';
+                        banner.innerHTML = `<span>Gagal sinkron ke Supabase: ${escapeHtml(lastSyncError || 'Periksa koneksi / RLS')}</span>`;
+                    }
+                } else if (lastSyncStatus === 'syncing') {
+                    if (btn) {
+                        btn.className = 'inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 transition';
+                    }
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-ping shrink-0';
+                    if (txtShort) txtShort.textContent = 'Sync...';
+                    if (txtFull) txtFull.textContent = 'Menyinkronkan...';
+                } else {
+                    if (btn) {
+                        btn.className = 'inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 transition active:scale-95';
+                    }
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0';
+                    if (txtShort) txtShort.textContent = 'Cloud';
+                    if (txtFull) txtFull.textContent = 'Cloud Aktif';
+                    if (banner) {
+                        banner.className = 'mb-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2';
+                        banner.innerHTML = '<span>Status: Terhubung ke Supabase Cloud (Data &amp; Logo Auto-Sync)</span>';
+                    }
                 }
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0';
-                if (txt) txt.textContent = 'Cloud Aktif';
                 if (quickSyncBtn) quickSyncBtn.classList.remove('hidden');
-
-                if (banner) {
-                    banner.className = 'mb-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2';
-                    banner.innerHTML = '<span>Status: Terhubung ke Supabase Cloud (Auto-Sync Aktif)</span>';
-                }
                 if (syncNowBtn) syncNowBtn.classList.remove('hidden');
                 if (connectedActions) connectedActions.classList.remove('hidden');
             } else {
                 if (btn) {
-                    btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition active:scale-95';
+                    btn.className = 'inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition active:scale-95';
                 }
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
-                if (txt) txt.textContent = 'Lokal';
+                if (txtShort) txtShort.textContent = 'Lokal';
+                if (txtFull) txtFull.textContent = 'Lokal';
                 if (quickSyncBtn) quickSyncBtn.classList.add('hidden');
 
                 if (banner) {
@@ -1631,10 +1793,10 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 throw new Error('Supabase belum terhubung');
             }
             const url = `${supabaseConfig.url}/rest/v1/${path}`;
+            // Hindari header non-standar seperti Cache-Control agar tidak diblokir CORS preflight di Chrome/Safari HP
             const headers = {
                 'apikey': supabaseConfig.key,
-                'Content-Type': 'application/json',
-                'Cache-Control': 'no-cache, no-store',
+                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
                 ...(options.headers || {})
             };
             // Kirim Authorization Bearer hanya untuk legacy JWT key, bukan sb_publishable_
@@ -1689,13 +1851,28 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         async function syncFromSupabase({ silent = true } = {}) {
             if (!isSupabaseConnected() || isSyncing) return false;
             isSyncing = true;
+            lastSyncStatus = 'syncing';
+            updateCloudStatusUI();
             const icon = document.getElementById('headerQuickSyncIcon');
             if (icon) icon.classList.add('animate-spin');
 
             try {
                 const rows = await supabaseRequest(`${SUPABASE_TABLE}?select=*&order=date.desc,id.desc`);
                 if (Array.isArray(rows)) {
-                    expenses = rows.map(mapRowFromSupabase);
+                    // Pisahkan baris khusus logo aplikasi (id = 1 / type = __APP_LOGO__) dari data tagihan
+                    const logoRow = rows.find(r => r.type === LOGO_ROW_TYPE || Number(r.id) === LOGO_ROW_ID);
+                    if (logoRow && typeof logoRow.note === 'string' && logoRow.note.startsWith('data:image/')) {
+                        const savedLogo = localStorage.getItem(LOGO_KEY);
+                        if (savedLogo !== logoRow.note) {
+                            localStorage.setItem(LOGO_KEY, logoRow.note);
+                            applyBrandLogo(logoRow.note);
+                            initPwaManifest(logoRow.note);
+                        }
+                    }
+
+                    const billRows = rows.filter(r => r.type !== LOGO_ROW_TYPE && Number(r.id) !== LOGO_ROW_ID);
+                    expenses = billRows.map(mapRowFromSupabase);
+
                     // Tambahkan nama custom baru ke preset
                     expenses.forEach(item => {
                         if (item.type === 'Lain-lain' && item.customName && !customPresets.includes(item.customName)) {
@@ -1706,6 +1883,11 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                     saveData();
                     renderPresetChips();
                     renderAll();
+
+                    lastSyncStatus = 'ok';
+                    lastSyncError = '';
+                    updateCloudStatusUI();
+
                     if (!silent) {
                         showToast(`Sinkronisasi berhasil! (${expenses.length} catatan dari Cloud)`, 'success');
                     }
@@ -1713,13 +1895,37 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 }
                 return false;
             } catch (err) {
+                lastSyncStatus = 'error';
+                lastSyncError = err.message || 'Gagal terhubung';
+                updateCloudStatusUI();
                 if (!silent) {
-                    showToast(`Gagal sinkronisasi Cloud: ${err.message}`, 'error');
+                    showToast(`Gagal sinkronisasi Cloud: ${lastSyncError}`, 'error');
                 }
                 return false;
             } finally {
                 isSyncing = false;
                 if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        async function pushLogoToSupabase(dataUrl) {
+            if (!isSupabaseConnected() || !dataUrl) return false;
+            try {
+                await supabaseRequest(SUPABASE_TABLE, {
+                    method: 'POST',
+                    headers: { 'Prefer': 'resolution=merge-duplicates' },
+                    body: [{
+                        id: LOGO_ROW_ID,
+                        date: '2000-01-01',
+                        type: LOGO_ROW_TYPE,
+                        custom_name: 'logo',
+                        amount: 0,
+                        note: dataUrl
+                    }]
+                });
+                return true;
+            } catch (err) {
+                return false;
             }
         }
 
@@ -1820,17 +2026,29 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
         async function uploadLocalToSupabase() {
             if (!isSupabaseConnected()) return;
-            if (!expenses.length) {
+            const savedLogo = localStorage.getItem(LOGO_KEY);
+            if (!expenses.length && !savedLogo) {
                 showToast('Tidak ada data lokal untuk diunggah.', 'info');
                 return;
             }
             try {
+                const payload = expenses.map(mapRowToSupabase);
+                if (savedLogo && savedLogo.startsWith('data:image/')) {
+                    payload.push({
+                        id: LOGO_ROW_ID,
+                        date: '2000-01-01',
+                        type: LOGO_ROW_TYPE,
+                        custom_name: 'logo',
+                        amount: 0,
+                        note: savedLogo
+                    });
+                }
                 await supabaseRequest(SUPABASE_TABLE, {
                     method: 'POST',
                     headers: { 'Prefer': 'resolution=merge-duplicates' },
-                    body: expenses.map(mapRowToSupabase)
+                    body: payload
                 });
-                showToast(`${expenses.length} catatan lokal berhasil diunggah ke Cloud!`, 'success');
+                showToast(`${expenses.length} catatan${savedLogo ? ' & logo' : ''} berhasil diunggah ke Cloud!`, 'success');
                 await syncFromSupabase({ silent: true });
             } catch (err) {
                 showToast(`Gagal mengunggah ke Cloud: ${err.message}`, 'error');
@@ -2845,46 +3063,46 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         function closeSupabaseModal() {
             closeModalAnim('supabaseModal', 'supabaseModalBox');
         }
-
-        function openPwaInstallModal() {
-            const badge = document.getElementById('pwaEnvBadge');
-            const btn = document.getElementById('pwaNativeInstallBtn');
-            const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-
-            if (isStandalone) {
-                badge.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300';
-                badge.textContent = 'Tagihanku sudah terpasang dan berjalan sebagai Aplikasi di perangkat Anda!';
-            } else if (deferredPwaPrompt) {
-                badge.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300';
-                badge.textContent = 'Browser Anda siap menginstal Tagihanku secara langsung. Klik tombol biru di bawah!';
-                if (btn) btn.classList.remove('hidden');
-            } else if (isHttps) {
-                badge.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300';
-                badge.textContent = 'Anda sudah berada di halaman HTTPS! Ketuk menu titik tiga (⋮) di Chrome HP lalu pilih "Tambahkan ke layar utama / Install aplikasi".';
-            } else {
-                badge.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300';
-                badge.textContent = 'Anda membuka file secara lokal/preview. Untuk menginstal di Chrome HP, hosting dulu via HTTPS (gratis di Vercel / Netlify Drop).';
+        async function downloadAppIconPng() {
+            const savedLogo = localStorage.getItem(LOGO_KEY) || currentLogoDataUrl || '';
+            const pngDataUrl = await renderAppIconPng(savedLogo, 512);
+            if (!pngDataUrl) {
+                showToast('Gagal membuat file icon-512.png.', 'error');
+                return;
             }
-
-            openModalAnim('pwaInstallModal', 'pwaInstallBox');
+            const a = document.createElement('a');
+            a.href = pngDataUrl;
+            a.download = 'icon-512.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('icon-512.png diunduh! Upload ke folder Vercel Anda.', 'success');
         }
 
-        function closePwaInstallModal() {
-            closeModalAnim('pwaInstallModal', 'pwaInstallBox');
-        }
-
-        async function triggerPwaInstall() {
-            if (!deferredPwaPrompt) return;
-            deferredPwaPrompt.prompt();
-            const choice = await deferredPwaPrompt.userChoice;
-            deferredPwaPrompt = null;
-            const btn = document.getElementById('pwaNativeInstallBtn');
-            if (btn) btn.classList.add('hidden');
-            if (choice && choice.outcome === 'accepted') {
-                showToast('Tagihanku sedang dipasang ke layar utama!', 'success');
-                closePwaInstallModal();
-            }
+        function downloadManifestFile() {
+            const manifestObj = {
+                name: 'Tagihanku — Catatan & Rekap Tagihan',
+                short_name: 'Tagihanku',
+                description: 'Aplikasi modern mencatat & merekap tagihan Air, Listrik, Laundry & Lainnya',
+                start_url: './',
+                display: 'standalone',
+                background_color: '#0f172a',
+                theme_color: '#4f46e5',
+                icons: [
+                    { src: './icon-512.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'manifest.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('manifest.json diunduh! Upload ke folder Vercel Anda.', 'success');
         }
 
         function downloadServiceWorkerFile() {
@@ -2943,7 +3161,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                     showToast('Seluruh data tagihan telah dikosongkan.', 'info');
                     if (isSupabaseConnected()) {
                         try {
-                            await supabaseRequest(`${SUPABASE_TABLE}?id=gt.0`, { method: 'DELETE' });
+                            await supabaseRequest(`${SUPABASE_TABLE}?id=gt.${LOGO_ROW_ID}`, { method: 'DELETE' });
                         } catch (e) {
                             showToast('Data lokal kosong, gagal mengosongkan Cloud.', 'warning');
                         }
@@ -3093,7 +3311,10 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             // Jika Cloud Supabase aktif, langsung tarik data terbaru & aktifkan Auto-Sync
             if (isSupabaseConnected()) {
                 startAutoSyncListeners();
-                await syncFromSupabase({ silent: true });
+                const ok = await syncFromSupabase({ silent: true });
+                if (!ok) {
+                    showToast(`Sync Cloud tertunda (${lastSyncError}). Ketuk ikon Refresh untuk coba lagi.`, 'warning');
+                }
             }
         });
     </script>
