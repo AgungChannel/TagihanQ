@@ -26,6 +26,9 @@
     <!-- SheetJS (xlsx) untuk Export Excel format .xlsx asli -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+    <!-- Supabase JS SDK v2 Resmi (Mendukung penuh sb_publishable_ & Realtime Sync HP/Laptop) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Konfigurasi Tailwind CSS untuk Font Inter & Dark Mode -->
     <script>
         tailwind.config = {
@@ -1009,6 +1012,22 @@
                 <span>Mode saat ini: Penyimpanan Lokal (Perangkat Ini Saja)</span>
             </div>
 
+            <!-- Diagnostik Sync Live -->
+            <div id="supaDiagBox" class="mb-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                <div class="flex items-center justify-between">
+                    <span>Mesin Koneksi:</span>
+                    <b id="supaDiagSdk" class="text-slate-800 dark:text-white">Memeriksa...</b>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>Sinkronisasi Terakhir:</span>
+                    <b id="supaDiagTime" class="text-slate-800 dark:text-white">Belum sinkron</b>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>Jumlah Data Tersimpan:</span>
+                    <b id="supaDiagCount" class="text-slate-800 dark:text-white">0 catatan</b>
+                </div>
+            </div>
+
             <!-- Form Kredensial Supabase -->
             <form onsubmit="handleSupabaseConnect(event)" class="space-y-3.5">
                 <div>
@@ -1108,6 +1127,12 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
             <div id="pwaEnvBadge" class="mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed"></div>
 
+            <!-- Checklist Syarat Install Chrome HP -->
+            <div id="pwaCheckList" class="mb-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs space-y-1.5">
+                <p class="font-bold text-slate-800 dark:text-white mb-1">Status Kesiapan Install di Server:</p>
+                <div id="pwaCheckItems" class="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">Memeriksa file PWA...</div>
+            </div>
+
             <!-- Tombol Install Otomatis (Muncul Jika Chrome Sudah Siap) -->
             <button type="button" id="pwaNativeInstallBtn" onclick="triggerPwaInstall()"
                 class="hidden w-full mb-4 py-3 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-sm font-bold shadow-glow transition active:scale-95">
@@ -1116,11 +1141,11 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
             <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-                    <p class="font-bold text-slate-800 dark:text-white mb-1">Agar Ikon Launcher di HP &amp; Laptop Sama Persis:</p>
+                    <p class="font-bold text-slate-800 dark:text-white mb-1">Agar Bisa Diinstal Ulang &amp; Ikon Sama di HP/Laptop:</p>
                     <ol class="list-decimal pl-4 space-y-1">
-                        <li>Android &amp; Windows mengunci ikon shortcut saat instalasi dari file statis di server (bukan dari ganti logo di dalam aplikasi).</li>
-                        <li>Unduh 3 file di bawah (<b>icon-512.png</b>, <b>manifest.json</b>, <b>sw.js</b>) lalu taruh bersama <b>index.html</b> di proyek Vercel Anda &amp; deploy ulang.</li>
-                        <li>Hapus shortcut Tagihanku lama di HP/Laptop, lalu <b>Install ulang</b> dari Chrome &rarr; ikon launcher di HP &amp; Laptop akan sama persis!</li>
+                        <li>Unduh 3 file di bawah (<b>icon-512.png</b>, <b>manifest.json</b>, <b>sw.js</b>) lalu taruh sejajar bersama <b>index.html</b> di proyek Vercel Anda &amp; deploy ulang.</li>
+                        <li>Jika sebelumnya sempat <b>Uninstall</b> PWA, tekan tombol <b>Reset Cache &amp; Service Worker</b> di bawah agar Chrome HP membaca versi terbaru.</li>
+                        <li>Setelah halaman termuat ulang, ketuk menu titik tiga Chrome (<b>&#8942;</b>) &rarr; <b>Tambahkan ke layar utama / Install aplikasi</b>.</li>
                     </ol>
                 </div>
 
@@ -1146,6 +1171,13 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                         </svg>
                         3. Unduh sw.js (Service Worker PWA)
                     </button>
+                    <button type="button" onclick="resetPwaCacheAndReload()"
+                        class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Reset Cache &amp; Service Worker (Jika Gagal Install Ulang)
+                    </button>
                 </div>
             </div>
         </div>
@@ -1165,7 +1197,8 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         const THEME_KEY = 'tagihanku_theme_v1';
         const LOGO_KEY = 'tagihanku_custom_logo_v1';
         const INIT_FLAG_KEY = 'tagihanku_initialized_v1';
-        const SUPABASE_CFG_KEY = 'tagihanku_supabase_cfg_v1';
+        // Gunakan key v2 agar konfigurasi lama yang mungkin nyangkut di HP otomatis terganti konfigurasi benar
+        const SUPABASE_CFG_KEY = 'tagihanku_supabase_cfg_v2';
         const SUPABASE_TABLE = 'tagihan_expenses';
         const LOGO_ROW_ID = 1;
         const LOGO_ROW_TYPE = '__APP_LOGO__';
@@ -1227,9 +1260,12 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         let activeMobileView = 'catat';
         let currentConfirmCallback = null;
         let supabaseConfig = null;
+        let supabaseClient = null;
+        let realtimeChannel = null;
         let isSyncing = false;
         let lastSyncStatus = 'idle'; // 'idle' | 'syncing' | 'ok' | 'error'
         let lastSyncError = '';
+        let lastSyncTime = '';
         let syncIntervalId = null;
         let deferredPwaPrompt = null;
         let currentLogoDataUrl = '';
@@ -1529,33 +1565,60 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
         async function initPwaManifest(customLogoDataUrl) {
             try {
-                const iconUrl = await renderAppIconPng(customLogoDataUrl, 512);
-                if (iconUrl) {
+                const icon512 = await renderAppIconPng(customLogoDataUrl, 512);
+                if (icon512) {
                     const fav = document.getElementById('faviconLink');
                     const apple = document.getElementById('appleTouchIcon');
-                    if (fav) fav.href = iconUrl;
-                    if (apple) apple.href = iconUrl;
+                    if (fav) fav.href = icon512;
+                    if (apple) apple.href = icon512;
                 }
 
-                // Jika file manifest.json statis belum ada atau logo baru diganti, perbarui link manifest
-                if (customLogoDataUrl && iconUrl) {
+                // PENTING UNTUK CHROME ANDROID:
+                // Jangan menimpa ./manifest.json dengan blob: URL jika file manifest.json statis sudah ada di server!
+                // Menimpa manifest dengan blob: menyebabkan Android Chrome menolak instalasi PWA (WebAPK).
+                let staticManifestOk = false;
+                if (location.protocol === 'https:' || location.hostname === 'localhost') {
+                    try {
+                        const res = await fetch('./manifest.json', { cache: 'no-store' });
+                        if (res.ok) {
+                            const ct = res.headers.get('content-type') || '';
+                            const txt = await res.text();
+                            if (txt.trim().startsWith('{') && (ct.includes('json') || ct.includes('manifest') || txt.includes('short_name'))) {
+                                staticManifestOk = true;
+                            }
+                        }
+                    } catch (e) {
+                        staticManifestOk = false;
+                    }
+                }
+
+                if (!staticManifestOk && icon512) {
+                    // Fallback jika pengguna belum mengunggah manifest.json ke Vercel
+                    const icon192 = await renderAppIconPng(customLogoDataUrl, 192);
                     const manifestObj = {
+                        id: location.origin + '/',
                         name: 'Tagihanku — Catatan & Rekap Tagihan',
                         short_name: 'Tagihanku',
                         description: 'Aplikasi modern mencatat & merekap tagihan Air, Listrik, Laundry & Lainnya',
                         start_url: location.origin + location.pathname,
+                        scope: location.origin + '/',
                         display: 'standalone',
-                        background_color: '#f8fafc',
+                        background_color: '#0f172a',
                         theme_color: '#4f46e5',
                         icons: [
-                            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                            { src: icon192 || icon512, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+                            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
                         ]
                     };
-                    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                    const manifestUrl = URL.createObjectURL(blob);
-                    const linkEl = document.getElementById('pwaManifestLink');
-                    if (linkEl) linkEl.href = manifestUrl;
+                    const encoded = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+                    const oldLink = document.getElementById('pwaManifestLink');
+                    if (oldLink) oldLink.remove();
+                    const newLink = document.createElement('link');
+                    newLink.id = 'pwaManifestLink';
+                    newLink.rel = 'manifest';
+                    newLink.href = encoded;
+                    document.head.appendChild(newLink);
                 }
             } catch (e) {
                 // Abaikan jika browser membatasi manifest dinamis
@@ -1564,7 +1627,9 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
         function registerPwaServiceWorker() {
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+                    reg.update().catch(() => {});
+                }).catch(() => {
                     // Normal jika sw.js belum diunggah bersama index.html
                 });
             }
@@ -1672,6 +1737,48 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             return Boolean(supabaseConfig && supabaseConfig.url && supabaseConfig.key);
         }
 
+        function initSupabaseClient() {
+            if (realtimeChannel && supabaseClient) {
+                try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
+                realtimeChannel = null;
+            }
+            supabaseClient = null;
+            if (!isSupabaseConnected()) return null;
+
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                try {
+                    supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.key, {
+                        auth: {
+                            persistSession: false,
+                            autoRefreshToken: false,
+                            detectSessionInUrl: false
+                        }
+                    });
+                } catch (e) {
+                    supabaseClient = null;
+                }
+            }
+            return supabaseClient;
+        }
+
+        function subscribeSupabaseRealtime() {
+            if (!supabaseClient) return;
+            if (realtimeChannel) {
+                try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
+                realtimeChannel = null;
+            }
+            try {
+                realtimeChannel = supabaseClient
+                    .channel('tagihanku-realtime-sync')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: SUPABASE_TABLE }, () => {
+                        syncFromSupabase({ silent: true });
+                    })
+                    .subscribe();
+            } catch (e) {
+                // Jika Realtime tidak aktif di project Supabase, polling otomatis tetap berjalan
+            }
+        }
+
         function loadSupabaseConfig() {
             // 1. Cek apakah ada parameter Auto-Connect dari URL hash (#supa=...)
             try {
@@ -1685,7 +1792,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                         };
                         localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify(clean));
                         supabaseConfig = clean;
-                        // Bersihkan hash agar URL kembali rapi
+                        initSupabaseClient();
                         history.replaceState(null, '', location.pathname + location.search);
                         showToast('Auto-Connect Cloud berhasil! Data HP & Laptop tersinkron.', 'success');
                         return;
@@ -1695,11 +1802,12 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 // Abaikan jika hash tidak valid
             }
 
-            // 2. Cek konfigurasi tersimpan di localStorage
+            // 2. Cek konfigurasi tersimpan di localStorage (v2)
             try {
                 const raw = localStorage.getItem(SUPABASE_CFG_KEY);
                 if (raw === 'OFF') {
                     supabaseConfig = null;
+                    initSupabaseClient();
                     return;
                 }
                 if (raw) {
@@ -1709,6 +1817,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                             url: String(parsed.url).trim().replace(/\/+$/, ''),
                             key: String(parsed.key).trim()
                         };
+                        initSupabaseClient();
                         return;
                     }
                 }
@@ -1716,12 +1825,13 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 supabaseConfig = null;
             }
 
-            // 3. Gunakan konfigurasi bawaan jika tersedia
+            // 3. Gunakan konfigurasi bawaan agar HP & Laptop langsung terhubung ke project yang sama
             if (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.key) {
                 supabaseConfig = {
                     url: DEFAULT_SUPABASE_CONFIG.url.trim().replace(/\/+$/, ''),
                     key: DEFAULT_SUPABASE_CONFIG.key.trim()
                 };
+                initSupabaseClient();
             }
         }
 
@@ -1735,6 +1845,20 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             const banner = document.getElementById('supaStatusBanner');
             const syncNowBtn = document.getElementById('supaSyncNowBtn');
             const connectedActions = document.getElementById('supaConnectedActions');
+
+            const diagSdk = document.getElementById('supaDiagSdk');
+            const diagTime = document.getElementById('supaDiagTime');
+            const diagCount = document.getElementById('supaDiagCount');
+
+            if (diagSdk) {
+                diagSdk.textContent = supabaseClient ? 'Supabase SDK v2 (Resmi)' : 'REST Fetch (Fallback)';
+            }
+            if (diagTime) {
+                diagTime.textContent = lastSyncTime || 'Belum sinkron';
+            }
+            if (diagCount) {
+                diagCount.textContent = `${expenses.length} catatan`;
+            }
 
             if (isSupabaseConnected()) {
                 if (lastSyncStatus === 'error') {
@@ -1793,13 +1917,11 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 throw new Error('Supabase belum terhubung');
             }
             const url = `${supabaseConfig.url}/rest/v1/${path}`;
-            // Hindari header non-standar seperti Cache-Control agar tidak diblokir CORS preflight di Chrome/Safari HP
             const headers = {
                 'apikey': supabaseConfig.key,
                 ...(options.body ? { 'Content-Type': 'application/json' } : {}),
                 ...(options.headers || {})
             };
-            // Kirim Authorization Bearer hanya untuk legacy JWT key, bukan sb_publishable_
             if (!supabaseConfig.key.startsWith('sb_')) {
                 headers['Authorization'] = `Bearer ${supabaseConfig.key}`;
             }
@@ -1816,9 +1938,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 try {
                     const errJson = await res.json();
                     errMsg = errJson.message || errJson.error || errMsg;
-                } catch (e) {
-                    // Biarkan pesan HTTP default
-                }
+                } catch (e) {}
                 throw new Error(errMsg);
             }
 
@@ -1857,7 +1977,19 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             if (icon) icon.classList.add('animate-spin');
 
             try {
-                const rows = await supabaseRequest(`${SUPABASE_TABLE}?select=*&order=date.desc,id.desc`);
+                let rows = null;
+                if (supabaseClient) {
+                    const { data, error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .select('*')
+                        .order('date', { ascending: false })
+                        .order('id', { ascending: false });
+                    if (error) throw new Error(error.message || `Error ${error.code || ''}`);
+                    rows = data;
+                } else {
+                    rows = await supabaseRequest(`${SUPABASE_TABLE}?select=*&order=date.desc,id.desc`);
+                }
+
                 if (Array.isArray(rows)) {
                     // Pisahkan baris khusus logo aplikasi (id = 1 / type = __APP_LOGO__) dari data tagihan
                     const logoRow = rows.find(r => r.type === LOGO_ROW_TYPE || Number(r.id) === LOGO_ROW_ID);
@@ -1886,6 +2018,8 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
                     lastSyncStatus = 'ok';
                     lastSyncError = '';
+                    const now = new Date();
+                    lastSyncTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
                     updateCloudStatusUI();
 
                     if (!silent) {
@@ -1910,57 +2044,96 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
         async function pushLogoToSupabase(dataUrl) {
             if (!isSupabaseConnected() || !dataUrl) return false;
+            const row = {
+                id: LOGO_ROW_ID,
+                date: '2000-01-01',
+                type: LOGO_ROW_TYPE,
+                custom_name: 'logo',
+                amount: 0,
+                note: dataUrl
+            };
             try {
-                await supabaseRequest(SUPABASE_TABLE, {
-                    method: 'POST',
-                    headers: { 'Prefer': 'resolution=merge-duplicates' },
-                    body: [{
-                        id: LOGO_ROW_ID,
-                        date: '2000-01-01',
-                        type: LOGO_ROW_TYPE,
-                        custom_name: 'logo',
-                        amount: 0,
-                        note: dataUrl
-                    }]
-                });
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .upsert([row], { onConflict: 'id' });
+                    if (error) throw new Error(error.message);
+                } else {
+                    await supabaseRequest(SUPABASE_TABLE, {
+                        method: 'POST',
+                        headers: { 'Prefer': 'resolution=merge-duplicates' },
+                        body: [row]
+                    });
+                }
                 return true;
             } catch (err) {
+                lastSyncError = err.message || 'Gagal unggah logo';
                 return false;
             }
         }
 
         async function pushItemToSupabase(item) {
-            if (!isSupabaseConnected()) return;
+            if (!isSupabaseConnected()) return false;
+            const row = mapRowToSupabase(item);
             try {
-                await supabaseRequest(SUPABASE_TABLE, {
-                    method: 'POST',
-                    headers: { 'Prefer': 'resolution=merge-duplicates' },
-                    body: [mapRowToSupabase(item)]
-                });
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .upsert([row], { onConflict: 'id' });
+                    if (error) throw new Error(error.message);
+                } else {
+                    await supabaseRequest(SUPABASE_TABLE, {
+                        method: 'POST',
+                        headers: { 'Prefer': 'resolution=merge-duplicates' },
+                        body: [row]
+                    });
+                }
+                const now = new Date();
+                lastSyncStatus = 'ok';
+                lastSyncError = '';
+                lastSyncTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                updateCloudStatusUI();
+                return true;
             } catch (err) {
-                showToast(`Tersimpan lokal, namun gagal kirim ke Cloud: ${err.message}`, 'warning');
+                lastSyncStatus = 'error';
+                lastSyncError = err.message || 'Gagal kirim data';
+                updateCloudStatusUI();
+                showToast(`Tersimpan lokal, namun gagal kirim ke Cloud: ${lastSyncError}`, 'warning');
+                return false;
             }
         }
 
         async function deleteItemFromSupabase(id) {
-            if (!isSupabaseConnected()) return;
+            if (!isSupabaseConnected()) return false;
             try {
-                await supabaseRequest(`${SUPABASE_TABLE}?id=eq.${encodeURIComponent(id)}`, {
-                    method: 'DELETE'
-                });
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .delete()
+                        .eq('id', Number(id));
+                    if (error) throw new Error(error.message);
+                } else {
+                    await supabaseRequest(`${SUPABASE_TABLE}?id=eq.${encodeURIComponent(id)}`, {
+                        method: 'DELETE'
+                    });
+                }
+                return true;
             } catch (err) {
                 showToast(`Terhapus lokal, gagal hapus di Cloud: ${err.message}`, 'warning');
+                return false;
             }
         }
 
         function startAutoSyncListeners() {
             if (syncIntervalId) clearInterval(syncIntervalId);
 
+            subscribeSupabaseRealtime();
+
             syncIntervalId = setInterval(() => {
                 if (isSupabaseConnected() && document.visibilityState === 'visible') {
                     syncFromSupabase({ silent: true });
                 }
-            }, 20000);
+            }, 12000);
 
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible' && isSupabaseConnected()) {
@@ -1997,6 +2170,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
             const prevConfig = supabaseConfig;
             supabaseConfig = { url: cleanUrl, key: cleanKey };
+            initSupabaseClient();
             if (btn) {
                 btn.disabled = true;
                 btn.textContent = 'Menghubungkan...';
@@ -2010,13 +2184,15 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
             if (ok) {
                 localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify(supabaseConfig));
+                startAutoSyncListeners();
                 updateCloudStatusUI();
                 showToast('Berhasil terhubung ke Supabase! Data otomatis sinkron.', 'success');
                 closeSupabaseModal();
             } else {
                 supabaseConfig = prevConfig;
+                initSupabaseClient();
                 updateCloudStatusUI();
-                showToast('Gagal terhubung. Pastikan tabel SQL sudah dibuat & URL/Key benar.', 'error');
+                showToast(`Gagal terhubung: ${lastSyncError || 'Pastikan tabel SQL sudah dibuat & URL/Key benar.'}`, 'error');
             }
         }
 
@@ -2043,11 +2219,18 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                         note: savedLogo
                     });
                 }
-                await supabaseRequest(SUPABASE_TABLE, {
-                    method: 'POST',
-                    headers: { 'Prefer': 'resolution=merge-duplicates' },
-                    body: payload
-                });
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .upsert(payload, { onConflict: 'id' });
+                    if (error) throw new Error(error.message);
+                } else {
+                    await supabaseRequest(SUPABASE_TABLE, {
+                        method: 'POST',
+                        headers: { 'Prefer': 'resolution=merge-duplicates' },
+                        body: payload
+                    });
+                }
                 showToast(`${expenses.length} catatan${savedLogo ? ' & logo' : ''} berhasil diunggah ke Cloud!`, 'success');
                 await syncFromSupabase({ silent: true });
             } catch (err) {
@@ -2063,6 +2246,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 confirmText: 'Ya, Putuskan',
                 onConfirm: () => {
                     supabaseConfig = null;
+                    initSupabaseClient();
                     localStorage.setItem(SUPABASE_CFG_KEY, 'OFF');
                     updateCloudStatusUI();
                     closeSupabaseModal();
@@ -3063,6 +3247,116 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         function closeSupabaseModal() {
             closeModalAnim('supabaseModal', 'supabaseModalBox');
         }
+
+        async function openPwaInstallModal() {
+            const badge = document.getElementById('pwaEnvBadge');
+            const installBtn = document.getElementById('pwaNativeInstallBtn');
+            const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+            if (badge) {
+                if (isStandalone) {
+                    badge.className = 'mb-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold leading-relaxed';
+                    badge.textContent = 'Tagihanku sudah terpasang dan berjalan dalam mode Aplikasi Layar Penuh (PWA)!';
+                } else if (deferredPwaPrompt) {
+                    badge.className = 'mb-4 p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-semibold leading-relaxed';
+                    badge.textContent = 'Chrome mendeteksi aplikasi siap diinstal! Tekan tombol biru di bawah untuk memasang Tagihanku.';
+                } else if (isHttps) {
+                    badge.className = 'mb-4 p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-xs font-semibold leading-relaxed';
+                    badge.textContent = 'Halaman sudah HTTPS. Jika tombol Install belum muncul (terutama setelah Uninstall), pastikan file manifest.json, icon-512.png, & sw.js sudah terunggah di Vercel, lalu tekan Reset Cache di bawah.';
+                } else {
+                    badge.className = 'mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-semibold leading-relaxed';
+                    badge.textContent = 'Saat ini dibuka lewat file lokal / Preview. Untuk install di Chrome HP, buka lewat alamat HTTPS (Vercel).';
+                }
+            }
+
+            if (installBtn) {
+                installBtn.classList.toggle('hidden', !deferredPwaPrompt || isStandalone);
+            }
+
+            openModalAnim('pwaInstallModal', 'pwaInstallBox');
+            await checkPwaReadiness();
+        }
+
+        function closePwaInstallModal() {
+            closeModalAnim('pwaInstallModal', 'pwaInstallBox');
+        }
+
+        async function triggerPwaInstall() {
+            if (!deferredPwaPrompt) {
+                showToast('Gunakan menu titik tiga Chrome (⋮) → Install aplikasi / Tambahkan ke layar utama.', 'info');
+                return;
+            }
+            try {
+                deferredPwaPrompt.prompt();
+                const choice = await deferredPwaPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    showToast('Tagihanku sedang dipasang ke layar utama!', 'success');
+                    closePwaInstallModal();
+                }
+            } catch (e) {
+                showToast('Silakan install lewat menu titik tiga Chrome (⋮).', 'info');
+            }
+            deferredPwaPrompt = null;
+        }
+
+        async function checkPwaReadiness() {
+            const container = document.getElementById('pwaCheckItems');
+            if (!container) return;
+
+            const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
+            const checkUrl = async (url) => {
+                if (!isHttps) return false;
+                try {
+                    const r = await fetch(url, { cache: 'no-store' });
+                    return r.ok;
+                } catch (e) {
+                    return false;
+                }
+            };
+
+            const [hasManifest, hasIcon, hasSw] = await Promise.all([
+                checkUrl('./manifest.json'),
+                checkUrl('./icon-512.png'),
+                checkUrl('./sw.js')
+            ]);
+
+            const row = (ok, label, hint) => `
+                <div class="flex items-center justify-between gap-2">
+                    <span>${ok ? '✅' : '❌'} ${label}</span>
+                    <span class="font-semibold ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${ok ? 'Siap' : hint}</span>
+                </div>
+            `;
+
+            container.innerHTML = [
+                row(isHttps, 'Koneksi HTTPS', 'Wajib HTTPS'),
+                row(hasManifest, 'File manifest.json', 'Belum di-upload'),
+                row(hasIcon, 'File icon-512.png', 'Belum di-upload'),
+                row(hasSw, 'File sw.js', 'Belum di-upload')
+            ].join('');
+        }
+
+        async function resetPwaCacheAndReload() {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    for (const reg of regs) {
+                        await reg.unregister();
+                    }
+                }
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    for (const k of keys) {
+                        await caches.delete(k);
+                    }
+                }
+                showToast('Cache & Service Worker lama dibersihkan! Memuat ulang...', 'success');
+                setTimeout(() => location.reload(), 900);
+            } catch (e) {
+                location.reload();
+            }
+        }
+
         async function downloadAppIconPng() {
             const savedLogo = localStorage.getItem(LOGO_KEY) || currentLogoDataUrl || '';
             const pngDataUrl = await renderAppIconPng(savedLogo, 512);
@@ -3081,16 +3375,18 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
         function downloadManifestFile() {
             const manifestObj = {
+                id: '/',
                 name: 'Tagihanku — Catatan & Rekap Tagihan',
                 short_name: 'Tagihanku',
                 description: 'Aplikasi modern mencatat & merekap tagihan Air, Listrik, Laundry & Lainnya',
-                start_url: './',
+                start_url: '/',
+                scope: '/',
                 display: 'standalone',
                 background_color: '#0f172a',
                 theme_color: '#4f46e5',
                 icons: [
-                    { src: './icon-512.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                    { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+                    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
                 ]
             };
             const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
@@ -3106,7 +3402,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         }
 
         function downloadServiceWorkerFile() {
-            const swCode = `const CACHE_NAME = 'tagihanku-pwa-v1';\nconst ASSETS = ['./', './index.html'];\n\nself.addEventListener('install', (event) => {\n  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));\n  self.skipWaiting();\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil(self.clients.claim());\n});\n\nself.addEventListener('fetch', (event) => {\n  if (event.request.method !== 'GET') return;\n  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));\n});\n`;
+            const swCode = `const CACHE_NAME = 'tagihanku-pwa-v2';\n\nself.addEventListener('install', () => {\n  self.skipWaiting();\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil(\n    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))\n      .then(() => self.clients.claim())\n  );\n});\n\nself.addEventListener('fetch', (event) => {\n  if (event.request.method !== 'GET') return;\n  const url = event.request.url || '';\n  if (url.includes('supabase.co')) return;\n  event.respondWith(\n    fetch(event.request).catch(() => caches.match(event.request))\n  );\n});\n`;
             const blob = new Blob([swCode], { type: 'application/javascript' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3116,7 +3412,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('File sw.js berhasil diunduh!', 'success');
+            showToast('File sw.js v2 berhasil diunduh! Upload ke folder Vercel Anda.', 'success');
         }
 
         function confirmLoadSampleData() {
@@ -3134,14 +3430,17 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                     showToast(`${samples.length} data contoh berhasil ditambahkan!`, 'success');
                     if (isSupabaseConnected()) {
                         try {
-                            await supabaseRequest(SUPABASE_TABLE, {
-                                method: 'POST',
-                                headers: { 'Prefer': 'resolution=merge-duplicates' },
-                                body: samples.map(mapRowToSupabase)
-                            });
-                        } catch (e) {
-                            // Abaikan jika gagal upload contoh
-                        }
+                            const rows = samples.map(mapRowToSupabase);
+                            if (supabaseClient) {
+                                await supabaseClient.from(SUPABASE_TABLE).upsert(rows, { onConflict: 'id' });
+                            } else {
+                                await supabaseRequest(SUPABASE_TABLE, {
+                                    method: 'POST',
+                                    headers: { 'Prefer': 'resolution=merge-duplicates' },
+                                    body: rows
+                                });
+                            }
+                        } catch (e) {}
                     }
                 }
             });
@@ -3161,7 +3460,12 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                     showToast('Seluruh data tagihan telah dikosongkan.', 'info');
                     if (isSupabaseConnected()) {
                         try {
-                            await supabaseRequest(`${SUPABASE_TABLE}?id=gt.${LOGO_ROW_ID}`, { method: 'DELETE' });
+                            if (supabaseClient) {
+                                const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().gt('id', LOGO_ROW_ID);
+                                if (error) throw new Error(error.message);
+                            } else {
+                                await supabaseRequest(`${SUPABASE_TABLE}?id=gt.${LOGO_ROW_ID}`, { method: 'DELETE' });
+                            }
                         } catch (e) {
                             showToast('Data lokal kosong, gagal mengosongkan Cloud.', 'warning');
                         }
@@ -3283,6 +3587,13 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPwaPrompt = e;
+            const installBtn = document.getElementById('pwaNativeInstallBtn');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPwaPrompt = null;
+            showToast('Aplikasi Tagihanku berhasil terpasang!', 'success');
         });
 
         window.addEventListener('resize', handleResponsiveLayout);
