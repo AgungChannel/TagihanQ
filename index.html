@@ -144,7 +144,7 @@
 
                     <!-- Foto Asli (Hanya Diambil Bagian Lingkaran dengan scale agar sudut gelap terpotong bersih) -->
                     <img id="brandLogoImg" src="image_5204ad.jpg" alt="Logo Tagihanku"
-                        onerror="handleLogoImgError(this)"
+                        onerror="if(typeof handleLogoImgError==='function'){handleLogoImgError(this);}else{this.classList.add('hidden');}"
                         class="absolute inset-0 w-full h-full object-cover scale-[1.07] rounded-full">
 
                     <!-- Teks "Tagihanku" Menyatu Rapi di Bagian Bawah Lingkaran -->
@@ -168,12 +168,20 @@
 
             <!-- Tombol Aksi Header -->
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Tombol Status Cloud Sync (Supabase) -->
-                <button type="button" id="headerCloudBtn" onclick="openSupabaseModal()" title="Sinkronisasi Cloud Supabase (HP & Laptop)"
-                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition active:scale-95">
-                    <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-                    <span id="headerCloudText" class="hidden sm:inline">Lokal</span>
-                </button>
+                <!-- Tombol Status Cloud Sync (Supabase) — Selalu Terlihat di HP & Laptop -->
+                <div class="inline-flex items-center gap-1">
+                    <button type="button" id="headerCloudBtn" onclick="openSupabaseModal()" title="Sinkronisasi Cloud Supabase (HP & Laptop)"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition active:scale-95">
+                        <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                        <span id="headerCloudText">Lokal</span>
+                    </button>
+                    <button type="button" id="headerQuickSyncBtn" onclick="syncFromSupabase({ silent: false })" title="Tarik data terbaru dari Cloud sekarang"
+                        class="hidden p-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 transition active:scale-95">
+                        <svg id="headerQuickSyncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                </div>
 
                 <!-- Tombol Salin Rekap (WhatsApp Ready) -->
                 <button type="button" onclick="openRecapTextModal()" title="Salin Rekap Teks"
@@ -994,15 +1002,24 @@
             </form>
 
             <!-- Aksi Tambahan Saat Terhubung -->
-            <div id="supaConnectedActions" class="hidden mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap gap-2">
-                <button type="button" onclick="uploadLocalToSupabase()"
-                    class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 transition">
-                    Upload Data Lokal ke Cloud
+            <div id="supaConnectedActions" class="hidden mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+                <button type="button" onclick="copyAutoConnectLink()"
+                    class="w-full py-2.5 px-3.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 flex items-center justify-center gap-2 transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                    </svg>
+                    Salin Link Auto-Connect ke HP (1-Klik)
                 </button>
-                <button type="button" onclick="disconnectSupabase()"
-                    class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 transition">
-                    Putuskan
-                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="uploadLocalToSupabase()"
+                        class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 transition">
+                        Upload Data Lokal ke Cloud
+                    </button>
+                    <button type="button" onclick="disconnectSupabase()"
+                        class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 transition">
+                        Putuskan
+                    </button>
+                </div>
             </div>
 
             <!-- Panduan SQL 1-Klik untuk Tabel Supabase -->
@@ -1098,52 +1115,54 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         const SUPABASE_CFG_KEY = 'tagihanku_supabase_cfg_v1';
         const SUPABASE_TABLE = 'tagihan_expenses';
 
+        // Konfigurasi Supabase bawaan agar HP & Laptop langsung terhubung otomatis tanpa input ulang
+        const DEFAULT_SUPABASE_CONFIG = {
+            url: 'https://udgmvjmbdpkudkywitor.supabase.co',
+            key: 'sb_publishable_NDe5SvKzkgxfAjuB-CuhNw_BGRlHNzP'
+        };
+
         const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-        const HARI_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Urutan tampilan Senin - Minggu
+        const HARI_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Senin -> Minggu
         const BULAN_ID = [
             'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
         ];
+        const DEFAULT_PRESETS = ['Internet WiFi', 'Gas LPG', 'Iuran Sampah', 'Keamanan / RT', 'Service AC', 'Pulsa / Paket Data'];
 
-        const DEFAULT_PRESETS = [
-            'Internet WiFi', 'Gas LPG', 'Iuran Sampah', 'Iuran Keamanan', 'Air Galon', 'Parkir'
-        ];
-
-        // Warna & gaya tiap kategori untuk konsistensi UI dan grafik
-        const CATEGORY_STYLE = {
+        const CATEGORY_META = {
             'Air': {
                 color: '#0ea5e9',
-                badgeBg: 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300',
-                activeBorder: 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/50 text-sky-900 dark:text-sky-100',
-                barBg: 'bg-sky-500',
-                iconSvg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.1l5.657 5.657a8 8 0 11-11.314 0L12 3.1z"></path></svg>'
+                badge: 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300',
+                dot: 'bg-sky-500',
+                activeBorder: 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/50',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.1l5.657 5.657a8 8 0 11-11.314 0L12 3.1z"></path></svg>'
             },
             'Listrik': {
                 color: '#f59e0b',
-                badgeBg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
-                activeBorder: 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/50 text-amber-900 dark:text-amber-100',
-                barBg: 'bg-amber-500',
-                iconSvg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>'
+                badge: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
+                dot: 'bg-amber-500',
+                activeBorder: 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/50',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>'
             },
             'Laundry': {
                 color: '#8b5cf6',
-                badgeBg: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
-                activeBorder: 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/50 text-violet-900 dark:text-violet-100',
-                barBg: 'bg-violet-500',
-                iconSvg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm7 6a4 4 0 100 8 4 4 0 000-8z"></path></svg>'
+                badge: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
+                dot: 'bg-violet-500',
+                activeBorder: 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/50',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm7 6a4 4 0 100 8 4 4 0 000-8z"></path></svg>'
             },
             'Lain-lain': {
                 color: '#10b981',
-                badgeBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
-                activeBorder: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100',
-                barBg: 'bg-emerald-500',
-                iconSvg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>'
+                badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
+                dot: 'bg-emerald-500',
+                activeBorder: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/50',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>'
             }
         };
 
         /**
          * =====================================================================
-         * STATE APLIKASI
+         * STATE GLOBAL APLIKASI
          * =====================================================================
          */
         let expenses = [];
@@ -1151,18 +1170,19 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         let selectedCategory = 'Air';
         let activeTab = 'ringkasan';
         let activeMobileView = 'catat';
-        let currentMsgConfirmCallback = null;
-        let supabaseConfig = { url: '', key: '', enabled: false };
-        let deferredInstallPrompt = null;
+        let currentConfirmCallback = null;
+        let supabaseConfig = null;
+        let isSyncing = false;
+        let syncIntervalId = null;
+        let deferredPwaPrompt = null;
 
         /**
          * =====================================================================
-         * UTILITAS FORMATTER, TANGGAL & KEAMANAN HTML
+         * HELPER FORMAT TANGGAL, RUPIAH & KEAMANAN HTML
          * =====================================================================
          */
         function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -1170,32 +1190,22 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 .replace(/'/g, '&#39;');
         }
 
-        function formatRupiah(amount) {
-            const num = Math.round(Number(amount) || 0);
-            return 'Rp ' + num.toLocaleString('id-ID');
+        function formatRupiah(num) {
+            const val = Math.round(Number(num) || 0);
+            return 'Rp ' + val.toLocaleString('id-ID');
         }
 
-        function formatNumberInput(num) {
-            const n = Math.round(Number(num) || 0);
-            return n > 0 ? n.toLocaleString('id-ID') : '';
-        }
-
-        function formatCurrencyInput(inputEl) {
-            const digits = inputEl.value.replace(/\D/g, '');
-            if (!digits) {
-                inputEl.value = '';
-                return;
-            }
-            const num = parseInt(digits, 10);
-            inputEl.value = num.toLocaleString('id-ID');
-        }
-
-        function parseCurrencyValue(str) {
-            const digits = String(str || '').replace(/\D/g, '');
+        function parseCurrencyString(str) {
+            const digits = String(str ?? '').replace(/[^0-9]/g, '');
             return digits ? parseInt(digits, 10) : 0;
         }
 
-        function getTodayDateString() {
+        function formatCurrencyInput(inputEl) {
+            const num = parseCurrencyString(inputEl.value);
+            inputEl.value = num > 0 ? num.toLocaleString('id-ID') : '';
+        }
+
+        function getTodayIso() {
             const now = new Date();
             const y = now.getFullYear();
             const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -1203,111 +1213,63 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             return `${y}-${m}-${d}`;
         }
 
-        // Memecah tanggal YYYY-MM-DD menjadi bagian lengkap (Hari, Tanggal, Bulan, Tahun)
-        function parseDateParts(dateStr) {
-            const parts = String(dateStr || '').split('-').map(Number);
-            if (parts.length !== 3 || parts.some(isNaN)) {
-                const fallback = new Date();
-                return {
-                    year: fallback.getFullYear(),
-                    monthIndex: fallback.getMonth(),
-                    monthName: BULAN_ID[fallback.getMonth()],
-                    day: fallback.getDate(),
-                    dayIndex: fallback.getDay(),
-                    dayName: HARI_ID[fallback.getDay()],
-                    monthKey: `${fallback.getFullYear()}-${String(fallback.getMonth() + 1).padStart(2, '0')}`,
-                    formatted: `${HARI_ID[fallback.getDay()]}, ${fallback.getDate()} ${BULAN_ID[fallback.getMonth()]} ${fallback.getFullYear()}`
-                };
-            }
-            const [year, month, day] = parts;
-            const dObj = new Date(year, month - 1, day);
-            const dayIndex = dObj.getDay();
-            const monthIndex = month - 1;
+        function parseLocalDate(isoDate) {
+            if (!isoDate || typeof isoDate !== 'string') return new Date();
+            const parts = isoDate.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function getDateInfo(isoDate) {
+            const dt = parseLocalDate(isoDate);
+            const dayIdx = dt.getDay();
+            const dayName = HARI_ID[dayIdx];
+            const dateNum = dt.getDate();
+            const monthIdx = dt.getMonth();
+            const monthName = BULAN_ID[monthIdx];
+            const year = dt.getFullYear();
             return {
+                dateObj: dt,
+                dayIdx,
+                dayName,
+                dateNum,
+                monthIdx,
+                monthName,
                 year,
-                monthIndex,
-                monthName: BULAN_ID[monthIndex] || '',
-                day,
-                dayIndex,
-                dayName: HARI_ID[dayIndex] || '',
-                monthKey: `${year}-${String(month).padStart(2, '0')}`,
-                formatted: `${HARI_ID[dayIndex]}, ${day} ${BULAN_ID[monthIndex]} ${year}`
+                monthKey: `${year}-${String(monthIdx + 1).padStart(2, '0')}`,
+                fullLabel: `${dayName}, ${dateNum} ${monthName} ${year}`,
+                shortLabel: `${dateNum} ${monthName.slice(0, 3)} ${year}`
             };
         }
 
-        /**
-         * =====================================================================
-         * TEMA GELAP / TERANG (DARK MODE)
-         * =====================================================================
-         */
-        function initTheme() {
-            let isDark = false;
+        function copyTextFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            textarea.setSelectionRange(0, textarea.value.length);
+            let ok = false;
             try {
-                const saved = localStorage.getItem(THEME_KEY);
-                if (saved === 'dark') {
-                    isDark = true;
-                } else if (saved === 'light') {
-                    isDark = false;
-                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    isDark = true;
-                }
-            } catch (err) {
-                isDark = false;
+                ok = document.execCommand('copy');
+            } catch (e) {
+                ok = false;
             }
-            applyTheme(isDark);
-        }
-
-        function applyTheme(isDark) {
-            const html = document.documentElement;
-            const iconSun = document.getElementById('iconSun');
-            const iconMoon = document.getElementById('iconMoon');
-
-            if (isDark) {
-                html.classList.add('dark');
-                if (iconSun) iconSun.classList.remove('hidden');
-                if (iconMoon) iconMoon.classList.add('hidden');
-            } else {
-                html.classList.remove('dark');
-                if (iconSun) iconSun.classList.add('hidden');
-                if (iconMoon) iconMoon.classList.remove('hidden');
-            }
-
-            try {
-                localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-            } catch (err) {
-                // Abaikan bila storage tidak tersedia
-            }
-        }
-
-        function toggleTheme() {
-            const isCurrentlyDark = document.documentElement.classList.contains('dark');
-            applyTheme(!isCurrentlyDark);
-            showToast(isCurrentlyDark ? 'Tema terang diaktifkan' : 'Tema gelap diaktifkan', 'info');
+            document.body.removeChild(textarea);
+            return ok;
         }
 
         /**
          * =====================================================================
-         * PENGELOLAAN LOGO LINGKARAN APLIKASI TAGIHANKU
+         * PENGELOLAAN LOGO LINGKARAN & PWA MANIFEST
          * =====================================================================
          */
-        function initAppLogo() {
-            const imgEl = document.getElementById('brandLogoImg');
-            if (!imgEl) return;
-
-            try {
-                const savedLogo = localStorage.getItem(LOGO_KEY);
-                if (savedLogo) {
-                    imgEl.src = savedLogo;
-                    imgEl.classList.remove('hidden');
-                }
-            } catch (err) {
-                console.warn('Tidak dapat membaca logo tersimpan:', err);
-            }
-        }
-
-        // Jika file foto lokal belum tersedia di folder yang sama, tampilkan SVG lingkaran bawaan tanpa ikon broken image
         function handleLogoImgError(imgEl) {
-            if (imgEl) imgEl.classList.add('hidden');
+            if (imgEl) {
+                imgEl.classList.add('hidden');
+            }
         }
 
         function triggerLogoUpload() {
@@ -1315,224 +1277,198 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             if (input) input.click();
         }
 
-        // Memuat foto pilihan pengguna, mengompres & memotong tepat lingkaran agar ringan tersimpan di perangkat
         function handleLogoFileChange(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Pilih file gambar yang valid (JPG/PNG/WEBP).', 'error');
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = function (e) {
-                const tempImg = new Image();
-                tempImg.onload = function () {
+                const img = new Image();
+                img.onload = function () {
                     try {
+                        // Crop otomatis menjadi lingkaran kotak rapi (256x256)
                         const size = 256;
                         const canvas = document.createElement('canvas');
                         canvas.width = size;
                         canvas.height = size;
                         const ctx = canvas.getContext('2d');
 
-                        // Potong tepat lingkaran di tengah (buang tepi sudut gelap)
                         ctx.beginPath();
                         ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
                         ctx.closePath();
                         ctx.clip();
 
-                        const minSide = Math.min(tempImg.width, tempImg.height);
-                        const zoomCrop = minSide * 0.93;
-                        const sx = (tempImg.width - zoomCrop) / 2;
-                        const sy = (tempImg.height - zoomCrop) / 2;
-                        ctx.drawImage(tempImg, sx, sy, zoomCrop, zoomCrop, 0, 0, size, size);
+                        const minDim = Math.min(img.width, img.height);
+                        const cropScale = 0.92; // Potong sedikit pinggiran gelap luar
+                        const sSize = minDim * cropScale;
+                        const sx = (img.width - sSize) / 2;
+                        const sy = (img.height - sSize) / 2;
+                        ctx.drawImage(img, sx, sy, sSize, sSize, 0, 0, size, size);
 
-                        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-                        const imgEl = document.getElementById('brandLogoImg');
-                        if (imgEl) {
-                            imgEl.src = dataUrl;
-                            imgEl.classList.remove('hidden');
-                        }
-
-                        try {
-                            localStorage.setItem(LOGO_KEY, dataUrl);
-                        } catch (storageErr) {
-                            console.warn('Logo hanya diterapkan pada sesi ini:', storageErr);
-                        }
-                        refreshPwaManifest(dataUrl);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+                        localStorage.setItem(LOGO_KEY, dataUrl);
+                        applyBrandLogo(dataUrl);
+                        initPwaManifest(dataUrl);
                         showToast('Logo lingkaran Tagihanku berhasil diperbarui!', 'success');
                     } catch (err) {
-                        showToast('Gagal memproses foto logo.', 'error');
+                        showToast('Gagal memproses gambar logo.', 'error');
                     }
                 };
-                tempImg.src = e.target.result;
+                img.src = e.target.result;
             };
             reader.readAsDataURL(file);
             event.target.value = '';
         }
 
-        /**
-         * =====================================================================
-         * SISTEM MODERN MESSAGE BOX & TOAST (PENGGANTI ALERT & CONFIRM)
-         * =====================================================================
-         */
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            if (!container) return;
+        function applyBrandLogo(src) {
+            const imgEl = document.getElementById('brandLogoImg');
+            if (!imgEl || !src) return;
+            imgEl.classList.remove('hidden');
+            imgEl.src = src;
+        }
 
-            const styles = {
-                success: {
-                    bg: 'bg-emerald-600 text-white',
-                    icon: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>'
-                },
-                error: {
-                    bg: 'bg-rose-600 text-white',
-                    icon: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
-                },
-                info: {
-                    bg: 'bg-slate-800 dark:bg-indigo-600 text-white',
-                    icon: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+        function initAppLogo() {
+            try {
+                const savedLogo = localStorage.getItem(LOGO_KEY);
+                if (savedLogo) {
+                    applyBrandLogo(savedLogo);
+                    initPwaManifest(savedLogo);
+                } else {
+                    const imgEl = document.getElementById('brandLogoImg');
+                    if (imgEl && imgEl.complete && imgEl.naturalWidth === 0) {
+                        imgEl.classList.add('hidden');
+                    }
+                    initPwaManifest(null);
                 }
-            };
-
-            const cfg = styles[type] || styles.info;
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl ${cfg.bg} text-sm font-semibold transform transition-all duration-300 translate-y-[-10px] opacity-0`;
-            toast.innerHTML = `${cfg.icon}<span class="flex-1 leading-snug">${escapeHtml(message)}</span>`;
-
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('translate-y-[-10px]', 'opacity-0');
-                setTimeout(() => {
-                    if (toast.parentNode) toast.parentNode.removeChild(toast);
-                }, 300);
-            }, 3000);
-        }
-
-        function showModernMsgBox({
-            title = 'Konfirmasi',
-            message = '',
-            type = 'info',
-            confirmText = 'Ya, Lanjutkan',
-            cancelText = 'Batal',
-            showCancel = true,
-            onConfirm = null
-        }) {
-            const modal = document.getElementById('modernMsgModal');
-            const box = document.getElementById('modernMsgBox');
-            const iconEl = document.getElementById('msgModalIcon');
-            const titleEl = document.getElementById('msgModalTitle');
-            const textEl = document.getElementById('msgModalText');
-            const cancelBtn = document.getElementById('msgModalCancelBtn');
-            const confirmBtn = document.getElementById('msgModalConfirmBtn');
-
-            const themeMap = {
-                danger: {
-                    iconBg: 'bg-rose-100 text-rose-600 dark:bg-rose-900/50 dark:text-rose-400',
-                    btnBg: 'bg-rose-600 hover:bg-rose-700',
-                    svg: '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>'
-                },
-                success: {
-                    iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400',
-                    btnBg: 'bg-emerald-600 hover:bg-emerald-700',
-                    svg: '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
-                },
-                info: {
-                    iconBg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-400',
-                    btnBg: 'bg-indigo-600 hover:bg-indigo-700',
-                    svg: '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
-                }
-            };
-
-            const cfg = themeMap[type] || themeMap.info;
-            iconEl.className = `w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${cfg.iconBg}`;
-            iconEl.innerHTML = cfg.svg;
-            titleEl.textContent = title;
-            textEl.textContent = message;
-
-            cancelBtn.textContent = cancelText;
-            cancelBtn.classList.toggle('hidden', !showCancel);
-
-            confirmBtn.textContent = confirmText;
-            confirmBtn.className = `px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-md transition active:scale-95 ${cfg.btnBg}`;
-
-            currentMsgConfirmCallback = onConfirm;
-            confirmBtn.onclick = function () {
-                const cb = currentMsgConfirmCallback;
-                closeModernMsgBox();
-                if (typeof cb === 'function') cb();
-            };
-
-            openAnimatedModal(modal, box);
-        }
-
-        function closeModernMsgBox() {
-            const modal = document.getElementById('modernMsgModal');
-            const box = document.getElementById('modernMsgBox');
-            currentMsgConfirmCallback = null;
-            closeAnimatedModal(modal, box);
-        }
-
-        function openAnimatedModal(overlay, box) {
-            if (!overlay || !box) return;
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
-            requestAnimationFrame(() => {
-                box.classList.remove('scale-95', 'opacity-0');
-                box.classList.add('scale-100', 'opacity-100');
-            });
-        }
-
-        function closeAnimatedModal(overlay, box) {
-            if (!overlay || !box) return;
-            box.classList.remove('scale-100', 'opacity-100');
-            box.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-                overlay.classList.remove('flex');
-            }, 180);
-        }
-
-        /**
-         * =====================================================================
-         * PENYIMPANAN LOCALSTORAGE & DATA CONTOH
-         * =====================================================================
-         */
-        function generateSampleData() {
-            const now = new Date();
-            const curY = now.getFullYear();
-            const curM = now.getMonth();
-
-            function makeDate(yearOffset, monthOffset, day) {
-                const d = new Date(curY + yearOffset, curM + monthOffset, Math.min(day, 28));
-                const yy = d.getFullYear();
-                const mm = String(d.getMonth() + 1).padStart(2, '0');
-                const dd = String(d.getDate()).padStart(2, '0');
-                return `${yy}-${mm}-${dd}`;
+            } catch (e) {
+                initPwaManifest(null);
             }
-
-            const baseId = Date.now();
-            return [
-                { id: baseId + 1, date: makeDate(0, 0, 2), type: 'Listrik', customName: '', amount: 250000, note: 'Token PLN Bulanan' },
-                { id: baseId + 2, date: makeDate(0, 0, 5), type: 'Air', customName: '', amount: 95000, note: 'Tagihan PDAM' },
-                { id: baseId + 3, date: makeDate(0, 0, 8), type: 'Laundry', customName: '', amount: 42000, note: 'Cuci setrika 6kg' },
-                { id: baseId + 4, date: makeDate(0, 0, 10), type: 'Lain-lain', customName: 'Internet WiFi', amount: 275000, note: 'Paket Fiber 30Mbps' },
-                { id: baseId + 5, date: makeDate(0, 0, 14), type: 'Laundry', customName: '', amount: 35000, note: 'Cuci bedcover + pakaian' },
-                { id: baseId + 6, date: makeDate(0, -1, 4), type: 'Listrik', customName: '', amount: 200000, note: 'Token PLN' },
-                { id: baseId + 7, date: makeDate(0, -1, 6), type: 'Air', customName: '', amount: 88000, note: 'PDAM bulan lalu' },
-                { id: baseId + 8, date: makeDate(0, -1, 15), type: 'Laundry', customName: '', amount: 48000, note: 'Cuci lipat rutin' },
-                { id: baseId + 9, date: makeDate(0, -1, 19), type: 'Lain-lain', customName: 'Gas LPG', amount: 22000, note: 'Gas melon 3kg' },
-                { id: baseId + 10, date: makeDate(-1, 0, 12), type: 'Listrik', customName: '', amount: 215000, note: 'Tagihan tahun sebelumnya' }
-            ];
         }
 
-        function loadData() {
+        function generateFallbackIconPng() {
+            try {
+                const size = 192;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#4f46e5';
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#e7e1d7';
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2 - 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#c4bdb2';
+                ctx.beginPath();
+                ctx.arc(size / 2, size * 0.6, size * 0.34, Math.PI, 0);
+                ctx.fill();
+
+                ctx.fillStyle = '#65a30d';
+                ctx.fillRect(size * 0.16, size * 0.56, size * 0.68, size * 0.08);
+
+                ctx.fillStyle = '#b56717';
+                ctx.fillRect(size * 0.12, size * 0.68, size * 0.76, size * 0.1);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 26px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Tagihanku', size / 2, size * 0.9);
+
+                return canvas.toDataURL('image/png');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function initPwaManifest(customLogoDataUrl) {
+            try {
+                const iconUrl = customLogoDataUrl || generateFallbackIconPng();
+                if (iconUrl) {
+                    const fav = document.getElementById('faviconLink');
+                    const apple = document.getElementById('appleTouchIcon');
+                    if (fav) fav.href = iconUrl;
+                    if (apple) apple.href = iconUrl;
+                }
+
+                const manifestObj = {
+                    name: 'Tagihanku — Catatan & Rekap Tagihan',
+                    short_name: 'Tagihanku',
+                    description: 'Aplikasi modern mencatat & merekap tagihan Air, Listrik, Laundry & Lainnya',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#f8fafc',
+                    theme_color: '#4f46e5',
+                    icons: iconUrl ? [
+                        { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ] : []
+                };
+
+                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(blob);
+                const linkEl = document.getElementById('pwaManifestLink');
+                if (linkEl) linkEl.href = manifestUrl;
+            } catch (e) {
+                // Abaikan jika browser membatasi manifest dinamis
+            }
+        }
+
+        function registerPwaServiceWorker() {
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {
+                    // Normal jika sw.js belum diunggah bersama index.html
+                });
+            }
+        }
+
+        /**
+         * =====================================================================
+         * TEMA GELAP / TERANG (DARK / LIGHT MODE)
+         * =====================================================================
+         */
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = saved ? saved === 'dark' : prefersDark;
+            applyTheme(isDark);
+        }
+
+        function applyTheme(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            const sun = document.getElementById('iconSun');
+            const moon = document.getElementById('iconMoon');
+            if (sun && moon) {
+                sun.classList.toggle('hidden', !isDark);
+                moon.classList.toggle('hidden', isDark);
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = !document.documentElement.classList.contains('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            applyTheme(isDark);
+        }
+
+        /**
+         * =====================================================================
+         * MANAJEMEN PENYIMPANAN LOKAL & DATA CONTOH
+         * =====================================================================
+         */
+        function loadLocalData() {
             try {
                 const rawPresets = localStorage.getItem(PRESET_KEY);
                 if (rawPresets) {
                     const parsedPresets = JSON.parse(rawPresets);
-                    if (Array.isArray(parsedPresets) && parsedPresets.length > 0) {
+                    if (Array.isArray(parsedPresets) && parsedPresets.length) {
                         customPresets = parsedPresets;
                     }
                 }
@@ -1543,8 +1479,8 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 if (rawExpenses) {
                     const parsed = JSON.parse(rawExpenses);
                     expenses = Array.isArray(parsed) ? parsed : [];
-                } else if (!initialized) {
-                    // Pertama kali dibuka: muat contoh data agar rekap langsung terlihat
+                } else if (!initialized && !isSupabaseConnected()) {
+                    // Pertama kali dibuka (mode lokal): muat contoh data agar rekap langsung terlihat
                     expenses = generateSampleData();
                     localStorage.setItem(INIT_FLAG_KEY, 'true');
                     saveData();
@@ -1552,8 +1488,7 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                     expenses = [];
                 }
             } catch (err) {
-                console.warn('Gagal membaca localStorage, memakai memori sementara:', err);
-                expenses = generateSampleData();
+                expenses = [];
             }
         }
 
@@ -1563,51 +1498,428 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                 localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets));
                 localStorage.setItem(INIT_FLAG_KEY, 'true');
             } catch (err) {
-                console.warn('Tidak dapat menyimpan ke localStorage:', err);
+                showToast('Gagal menyimpan ke penyimpanan lokal.', 'error');
             }
+        }
+
+        function generateSampleData() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = now.getMonth(); // 0-11
+            const makeIso = (year, monthIndex, day) => {
+                const dt = new Date(year, monthIndex, day);
+                return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            };
+            const baseId = Date.now();
+            return [
+                { id: baseId + 1, date: makeIso(y, m, 2), type: 'Air', customName: '', amount: 95000, note: 'Tagihan PDAM bulanan' },
+                { id: baseId + 2, date: makeIso(y, m, 5), type: 'Listrik', customName: '', amount: 250000, note: 'Token PLN 250rb' },
+                { id: baseId + 3, date: makeIso(y, m, 8), type: 'Laundry', customName: '', amount: 42000, note: 'Cuci setrika 6kg' },
+                { id: baseId + 4, date: makeIso(y, m, 10), type: 'Lain-lain', customName: 'Internet WiFi', amount: 275000, note: 'Langganan bulanan' },
+                { id: baseId + 5, date: makeIso(y, m - 1, 4), type: 'Air', customName: '', amount: 88000, note: 'PDAM bulan lalu' },
+                { id: baseId + 6, date: makeIso(y, m - 1, 7), type: 'Listrik', customName: '', amount: 200000, note: 'Token PLN 200rb' },
+                { id: baseId + 7, date: makeIso(y, m - 1, 14), type: 'Laundry', customName: '', amount: 35000, note: 'Laundry 5kg' },
+                { id: baseId + 8, date: makeIso(y, m - 1, 18), type: 'Lain-lain', customName: 'Gas LPG', amount: 22000, note: 'Isi ulang 3kg' }
+            ];
         }
 
         /**
          * =====================================================================
-         * INTERAKSI FORM INPUT TAGIHAN
+         * INTEGRASI CLOUD SYNC SUPABASE (HP & LAPTOP OTOMATIS SAMA)
+         * =====================================================================
+         */
+        function isSupabaseConnected() {
+            return Boolean(supabaseConfig && supabaseConfig.url && supabaseConfig.key);
+        }
+
+        function loadSupabaseConfig() {
+            // 1. Cek apakah ada parameter Auto-Connect dari URL hash (#supa=...)
+            try {
+                if (location.hash && location.hash.startsWith('#supa=')) {
+                    const encoded = location.hash.slice(6);
+                    const decoded = JSON.parse(atob(decodeURIComponent(encoded)));
+                    if (decoded && decoded.url && decoded.key) {
+                        const clean = {
+                            url: String(decoded.url).trim().replace(/\/+$/, ''),
+                            key: String(decoded.key).trim()
+                        };
+                        localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify(clean));
+                        supabaseConfig = clean;
+                        // Bersihkan hash agar URL kembali rapi
+                        history.replaceState(null, '', location.pathname + location.search);
+                        showToast('Auto-Connect Cloud berhasil! Data HP & Laptop tersinkron.', 'success');
+                        return;
+                    }
+                }
+            } catch (e) {
+                // Abaikan jika hash tidak valid
+            }
+
+            // 2. Cek konfigurasi tersimpan di localStorage
+            try {
+                const raw = localStorage.getItem(SUPABASE_CFG_KEY);
+                if (raw === 'OFF') {
+                    supabaseConfig = null;
+                    return;
+                }
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.url && parsed.key) {
+                        supabaseConfig = {
+                            url: String(parsed.url).trim().replace(/\/+$/, ''),
+                            key: String(parsed.key).trim()
+                        };
+                        return;
+                    }
+                }
+            } catch (e) {
+                supabaseConfig = null;
+            }
+
+            // 3. Gunakan konfigurasi bawaan jika tersedia
+            if (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.key) {
+                supabaseConfig = {
+                    url: DEFAULT_SUPABASE_CONFIG.url.trim().replace(/\/+$/, ''),
+                    key: DEFAULT_SUPABASE_CONFIG.key.trim()
+                };
+            }
+        }
+
+        function updateCloudStatusUI() {
+            const btn = document.getElementById('headerCloudBtn');
+            const dot = document.getElementById('headerCloudDot');
+            const txt = document.getElementById('headerCloudText');
+            const quickSyncBtn = document.getElementById('headerQuickSyncBtn');
+
+            const banner = document.getElementById('supaStatusBanner');
+            const syncNowBtn = document.getElementById('supaSyncNowBtn');
+            const connectedActions = document.getElementById('supaConnectedActions');
+
+            if (isSupabaseConnected()) {
+                if (btn) {
+                    btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 transition active:scale-95';
+                }
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0';
+                if (txt) txt.textContent = 'Cloud Aktif';
+                if (quickSyncBtn) quickSyncBtn.classList.remove('hidden');
+
+                if (banner) {
+                    banner.className = 'mb-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2';
+                    banner.innerHTML = '<span>Status: Terhubung ke Supabase Cloud (Auto-Sync Aktif)</span>';
+                }
+                if (syncNowBtn) syncNowBtn.classList.remove('hidden');
+                if (connectedActions) connectedActions.classList.remove('hidden');
+            } else {
+                if (btn) {
+                    btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition active:scale-95';
+                }
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+                if (txt) txt.textContent = 'Lokal';
+                if (quickSyncBtn) quickSyncBtn.classList.add('hidden');
+
+                if (banner) {
+                    banner.className = 'mb-4 p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2';
+                    banner.innerHTML = '<span>Mode saat ini: Penyimpanan Lokal (Perangkat Ini Saja)</span>';
+                }
+                if (syncNowBtn) syncNowBtn.classList.add('hidden');
+                if (connectedActions) connectedActions.classList.add('hidden');
+            }
+        }
+
+        async function supabaseRequest(path, options = {}) {
+            if (!isSupabaseConnected()) {
+                throw new Error('Supabase belum terhubung');
+            }
+            const url = `${supabaseConfig.url}/rest/v1/${path}`;
+            const headers = {
+                'apikey': supabaseConfig.key,
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache, no-store',
+                ...(options.headers || {})
+            };
+            // Kirim Authorization Bearer hanya untuk legacy JWT key, bukan sb_publishable_
+            if (!supabaseConfig.key.startsWith('sb_')) {
+                headers['Authorization'] = `Bearer ${supabaseConfig.key}`;
+            }
+
+            const res = await fetch(url, {
+                method: options.method || 'GET',
+                cache: 'no-store',
+                headers,
+                body: options.body ? JSON.stringify(options.body) : undefined
+            });
+
+            if (!res.ok) {
+                let errMsg = `HTTP ${res.status}`;
+                try {
+                    const errJson = await res.json();
+                    errMsg = errJson.message || errJson.error || errMsg;
+                } catch (e) {
+                    // Biarkan pesan HTTP default
+                }
+                throw new Error(errMsg);
+            }
+
+            const text = await res.text();
+            return text ? JSON.parse(text) : null;
+        }
+
+        function mapRowFromSupabase(row) {
+            return {
+                id: Number(row.id),
+                date: String(row.date).slice(0, 10),
+                type: row.type || 'Lain-lain',
+                customName: row.custom_name || '',
+                amount: Number(row.amount) || 0,
+                note: row.note || ''
+            };
+        }
+
+        function mapRowToSupabase(item) {
+            return {
+                id: Number(item.id),
+                date: item.date,
+                type: item.type,
+                custom_name: item.customName || '',
+                amount: Math.round(Number(item.amount) || 0),
+                note: item.note || ''
+            };
+        }
+
+        async function syncFromSupabase({ silent = true } = {}) {
+            if (!isSupabaseConnected() || isSyncing) return false;
+            isSyncing = true;
+            const icon = document.getElementById('headerQuickSyncIcon');
+            if (icon) icon.classList.add('animate-spin');
+
+            try {
+                const rows = await supabaseRequest(`${SUPABASE_TABLE}?select=*&order=date.desc,id.desc`);
+                if (Array.isArray(rows)) {
+                    expenses = rows.map(mapRowFromSupabase);
+                    // Tambahkan nama custom baru ke preset
+                    expenses.forEach(item => {
+                        if (item.type === 'Lain-lain' && item.customName && !customPresets.includes(item.customName)) {
+                            customPresets.unshift(item.customName);
+                        }
+                    });
+                    customPresets = customPresets.slice(0, 15);
+                    saveData();
+                    renderPresetChips();
+                    renderAll();
+                    if (!silent) {
+                        showToast(`Sinkronisasi berhasil! (${expenses.length} catatan dari Cloud)`, 'success');
+                    }
+                    return true;
+                }
+                return false;
+            } catch (err) {
+                if (!silent) {
+                    showToast(`Gagal sinkronisasi Cloud: ${err.message}`, 'error');
+                }
+                return false;
+            } finally {
+                isSyncing = false;
+                if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        async function pushItemToSupabase(item) {
+            if (!isSupabaseConnected()) return;
+            try {
+                await supabaseRequest(SUPABASE_TABLE, {
+                    method: 'POST',
+                    headers: { 'Prefer': 'resolution=merge-duplicates' },
+                    body: [mapRowToSupabase(item)]
+                });
+            } catch (err) {
+                showToast(`Tersimpan lokal, namun gagal kirim ke Cloud: ${err.message}`, 'warning');
+            }
+        }
+
+        async function deleteItemFromSupabase(id) {
+            if (!isSupabaseConnected()) return;
+            try {
+                await supabaseRequest(`${SUPABASE_TABLE}?id=eq.${encodeURIComponent(id)}`, {
+                    method: 'DELETE'
+                });
+            } catch (err) {
+                showToast(`Terhapus lokal, gagal hapus di Cloud: ${err.message}`, 'warning');
+            }
+        }
+
+        function startAutoSyncListeners() {
+            if (syncIntervalId) clearInterval(syncIntervalId);
+
+            syncIntervalId = setInterval(() => {
+                if (isSupabaseConnected() && document.visibilityState === 'visible') {
+                    syncFromSupabase({ silent: true });
+                }
+            }, 20000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && isSupabaseConnected()) {
+                    syncFromSupabase({ silent: true });
+                }
+            });
+
+            window.addEventListener('focus', () => {
+                if (isSupabaseConnected()) {
+                    syncFromSupabase({ silent: true });
+                }
+            });
+
+            window.addEventListener('online', () => {
+                if (isSupabaseConnected()) {
+                    syncFromSupabase({ silent: true });
+                }
+            });
+        }
+
+        async function handleSupabaseConnect(event) {
+            event.preventDefault();
+            const urlInput = document.getElementById('supaUrlInput');
+            const keyInput = document.getElementById('supaKeyInput');
+            const btn = document.getElementById('supaConnectBtn');
+
+            const cleanUrl = urlInput.value.trim().replace(/\/+$/, '');
+            const cleanKey = keyInput.value.trim();
+
+            if (!cleanUrl.startsWith('https://') || !cleanKey) {
+                showToast('Masukkan Project URL (https://...) dan Key Supabase yang valid.', 'error');
+                return;
+            }
+
+            const prevConfig = supabaseConfig;
+            supabaseConfig = { url: cleanUrl, key: cleanKey };
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Menghubungkan...';
+            }
+
+            const ok = await syncFromSupabase({ silent: true });
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Simpan & Hubungkan';
+            }
+
+            if (ok) {
+                localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify(supabaseConfig));
+                updateCloudStatusUI();
+                showToast('Berhasil terhubung ke Supabase! Data otomatis sinkron.', 'success');
+                closeSupabaseModal();
+            } else {
+                supabaseConfig = prevConfig;
+                updateCloudStatusUI();
+                showToast('Gagal terhubung. Pastikan tabel SQL sudah dibuat & URL/Key benar.', 'error');
+            }
+        }
+
+        async function manualSyncSupabase() {
+            await syncFromSupabase({ silent: false });
+        }
+
+        async function uploadLocalToSupabase() {
+            if (!isSupabaseConnected()) return;
+            if (!expenses.length) {
+                showToast('Tidak ada data lokal untuk diunggah.', 'info');
+                return;
+            }
+            try {
+                await supabaseRequest(SUPABASE_TABLE, {
+                    method: 'POST',
+                    headers: { 'Prefer': 'resolution=merge-duplicates' },
+                    body: expenses.map(mapRowToSupabase)
+                });
+                showToast(`${expenses.length} catatan lokal berhasil diunggah ke Cloud!`, 'success');
+                await syncFromSupabase({ silent: true });
+            } catch (err) {
+                showToast(`Gagal mengunggah ke Cloud: ${err.message}`, 'error');
+            }
+        }
+
+        function disconnectSupabase() {
+            openModernMsgBox({
+                type: 'danger',
+                title: 'Putuskan Sinkronisasi Cloud?',
+                text: 'Aplikasi akan kembali menggunakan penyimpanan lokal perangkat ini saja. Data yang sudah tersimpan di Supabase tidak akan terhapus.',
+                confirmText: 'Ya, Putuskan',
+                onConfirm: () => {
+                    supabaseConfig = null;
+                    localStorage.setItem(SUPABASE_CFG_KEY, 'OFF');
+                    updateCloudStatusUI();
+                    closeSupabaseModal();
+                    showToast('Koneksi Cloud diputus. Mode lokal aktif.', 'info');
+                }
+            });
+        }
+
+        function copyAutoConnectLink() {
+            if (!isSupabaseConnected()) return;
+            try {
+                const payload = btoa(JSON.stringify({
+                    url: supabaseConfig.url,
+                    key: supabaseConfig.key
+                }));
+                const baseUrl = `${location.origin}${location.pathname}`;
+                const link = `${baseUrl}#supa=${encodeURIComponent(payload)}`;
+                const copied = copyTextFallback(link);
+                if (copied) {
+                    showToast('Link Auto-Connect disalin! Kirim ke HP Anda lalu buka di Chrome.', 'success');
+                } else {
+                    showToast('Gagal menyalin link otomatis.', 'error');
+                }
+            } catch (err) {
+                showToast('Gagal membuat link Auto-Connect.', 'error');
+            }
+        }
+
+        function copySupabaseSql() {
+            const sqlEl = document.getElementById('supaSqlCode');
+            if (!sqlEl) return;
+            const ok = copyTextFallback(sqlEl.value);
+            showToast(ok ? 'Kode SQL berhasil disalin! Tempel di SQL Editor Supabase.' : 'Gagal menyalin SQL.', ok ? 'success' : 'error');
+        }
+
+        /**
+         * =====================================================================
+         * FORM INPUT TAGIHAN & PRESET PENGELUARAN LAIN-LAIN
          * =====================================================================
          */
         function selectCategory(cat) {
             selectedCategory = cat;
-            const buttons = document.querySelectorAll('.cat-btn');
-            buttons.forEach(btn => {
-                const btnCat = btn.getAttribute('data-cat');
-                const style = CATEGORY_STYLE[btnCat] || CATEGORY_STYLE['Lain-lain'];
-                if (btnCat === cat) {
-                    btn.className = `cat-btn flex items-center gap-2.5 p-3 rounded-2xl border-2 text-left transition-all active:scale-[0.98] shadow-sm ${style.activeBorder}`;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const c = btn.getAttribute('data-cat');
+                const meta = CATEGORY_META[c];
+                btn.className = 'cat-btn flex items-center gap-2.5 p-3 rounded-2xl border-2 text-left transition-all active:scale-[0.98] ';
+                if (c === cat) {
+                    btn.className += meta.activeBorder + ' shadow-sm';
                 } else {
-                    btn.className = 'cat-btn flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 text-left transition-all active:scale-[0.98]';
+                    btn.className += 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900';
                 }
             });
 
-            const customWrapper = document.getElementById('customNameWrapper');
+            const customWrap = document.getElementById('customNameWrapper');
             const customInput = document.getElementById('inputCustomName');
             if (cat === 'Lain-lain') {
-                customWrapper.classList.remove('hidden');
-                renderPresetChips();
-                if (customInput) customInput.focus();
+                customWrap.classList.remove('hidden');
+                setTimeout(() => customInput && customInput.focus(), 60);
             } else {
-                customWrapper.classList.add('hidden');
+                customWrap.classList.add('hidden');
             }
         }
 
         function renderPresetChips() {
             const container = document.getElementById('customPresetChips');
             if (!container) return;
-            container.innerHTML = customPresets.map(name => `
-                <button type="button" onclick="pickCustomPreset('${escapeHtml(name).replace(/'/g, "\\'")}')"
+            container.innerHTML = customPresets.slice(0, 8).map(name => `
+                <button type="button" onclick="selectPresetChip('${escapeHtml(name).replace(/'/g, "\\'")}')"
                     class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition active:scale-95">
-                    + ${escapeHtml(name)}
+                    ${escapeHtml(name)}
                 </button>
             `).join('');
         }
 
-        function pickCustomPreset(name) {
+        function selectPresetChip(name) {
             const input = document.getElementById('inputCustomName');
             if (input) {
                 input.value = name;
@@ -1616,22 +1928,22 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
         }
 
         function updateSelectedDayPreview() {
-            const dateVal = document.getElementById('inputDate').value;
-            const previewEl = document.getElementById('selectedDayPreview');
-            if (!previewEl) return;
-            if (!dateVal) {
-                previewEl.textContent = '';
+            const dateInput = document.getElementById('inputDate');
+            const preview = document.getElementById('selectedDayPreview');
+            if (!dateInput || !preview) return;
+            if (!dateInput.value) {
+                preview.textContent = '';
                 return;
             }
-            const p = parseDateParts(dateVal);
-            previewEl.textContent = p.formatted;
+            preview.textContent = getDateInfo(dateInput.value).fullLabel;
         }
 
-        function addQuickAmount(delta) {
+        function addQuickAmount(addVal) {
             const input = document.getElementById('inputAmount');
             if (!input) return;
-            const current = parseCurrencyValue(input.value);
-            input.value = (current + delta).toLocaleString('id-ID');
+            const current = parseCurrencyString(input.value);
+            const next = current + addVal;
+            input.value = next.toLocaleString('id-ID');
         }
 
         function clearAmount() {
@@ -1642,225 +1954,200 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             }
         }
 
-        function handleFormSubmit(event) {
+        async function handleFormSubmit(event) {
             event.preventDefault();
 
             const dateVal = document.getElementById('inputDate').value;
-            const amountVal = parseCurrencyValue(document.getElementById('inputAmount').value);
+            const amountVal = parseCurrencyString(document.getElementById('inputAmount').value);
             const noteVal = document.getElementById('inputNote').value.trim();
-            let customNameVal = '';
+            let customName = '';
+
+            if (selectedCategory === 'Lain-lain') {
+                customName = document.getElementById('inputCustomName').value.trim();
+                if (!customName) {
+                    showToast('Mohon isi Nama Pengeluaran Lainnya terlebih dahulu.', 'warning');
+                    document.getElementById('inputCustomName').focus();
+                    return;
+                }
+                if (!customPresets.includes(customName)) {
+                    customPresets.unshift(customName);
+                    customPresets = customPresets.slice(0, 15);
+                    renderPresetChips();
+                }
+            }
 
             if (!dateVal) {
-                showToast('Silakan pilih tanggal pembayaran terlebih dahulu.', 'error');
+                showToast('Mohon pilih tanggal pembayaran.', 'warning');
                 return;
             }
 
             if (amountVal <= 0) {
-                showToast('Masukkan jumlah tagihan lebih dari Rp 0.', 'error');
+                showToast('Nominal pembayaran harus lebih dari Rp 0.', 'warning');
                 document.getElementById('inputAmount').focus();
                 return;
             }
 
-            if (selectedCategory === 'Lain-lain') {
-                customNameVal = document.getElementById('inputCustomName').value.trim();
-                if (!customNameVal) {
-                    showToast('Isi nama pengeluaran lainnya (misal: Internet WiFi).', 'error');
-                    document.getElementById('inputCustomName').focus();
-                    return;
-                }
-                // Simpan otomatis ke saran cepat jika belum ada
-                const exists = customPresets.some(p => p.toLowerCase() === customNameVal.toLowerCase());
-                if (!exists) {
-                    customPresets.unshift(customNameVal);
-                    if (customPresets.length > 10) customPresets.pop();
-                }
-            }
-
             const newItem = {
-                id: Date.now() + Math.floor(Math.random() * 1000),
+                id: Date.now(),
                 date: dateVal,
                 type: selectedCategory,
-                customName: customNameVal,
+                customName,
                 amount: amountVal,
                 note: noteVal
             };
 
-            expenses.push(newItem);
+            expenses.unshift(newItem);
             saveData();
+            renderAll();
 
-            // Sinkronkan ke Supabase secara latar belakang jika terhubung
-            if (isSupabaseConnected()) {
-                supabaseUpsertItems([newItem]);
-            }
-
-            // Reset field nominal & catatan (tanggal dipertahankan agar input beruntun cepat)
+            // Reset nominal & catatan, pertahankan tanggal agar nyaman input beruntun
             document.getElementById('inputAmount').value = '';
             document.getElementById('inputNote').value = '';
             if (selectedCategory === 'Lain-lain') {
                 document.getElementById('inputCustomName').value = '';
-                renderPresetChips();
             }
 
-            refreshApp();
-            const label = customNameVal ? `${selectedCategory} (${customNameVal})` : selectedCategory;
-            showToast(`Tagihan ${label} sebesar ${formatRupiah(amountVal)} tersimpan!`, 'success');
+            const label = customName ? `${selectedCategory} (${customName})` : selectedCategory;
+            showToast(`Tagihan ${label} ${formatRupiah(amountVal)} berhasil dicatat!`, 'success');
+
+            // Sinkronisasi ke Supabase jika Cloud aktif
+            await pushItemToSupabase(newItem);
         }
 
         /**
          * =====================================================================
-         * EDIT & HAPUS CATATAN TAGIHAN
+         * EDIT & HAPUS TAGIHAN
          * =====================================================================
          */
         function openEditModal(id) {
-            const item = expenses.find(e => e.id === id);
+            const item = expenses.find(e => e.id === Number(id));
             if (!item) return;
 
             document.getElementById('editId').value = item.id;
             document.getElementById('editType').value = item.type;
             document.getElementById('editCustomName').value = item.customName || '';
             document.getElementById('editDate').value = item.date;
-            document.getElementById('editAmount').value = formatNumberInput(item.amount);
+            document.getElementById('editAmount').value = Number(item.amount).toLocaleString('id-ID');
             document.getElementById('editNote').value = item.note || '';
-
             toggleEditCustomName();
-            openAnimatedModal(document.getElementById('editModal'), document.getElementById('editModalBox'));
+
+            openModalAnim('editModal', 'editModalBox');
         }
 
         function closeEditModal() {
-            closeAnimatedModal(document.getElementById('editModal'), document.getElementById('editModalBox'));
+            closeModalAnim('editModal', 'editModalBox');
         }
 
         function toggleEditCustomName() {
             const typeVal = document.getElementById('editType').value;
-            const wrapper = document.getElementById('editCustomNameWrapper');
-            if (typeVal === 'Lain-lain') {
-                wrapper.classList.remove('hidden');
-            } else {
-                wrapper.classList.add('hidden');
+            const wrap = document.getElementById('editCustomNameWrapper');
+            if (wrap) {
+                wrap.classList.toggle('hidden', typeVal !== 'Lain-lain');
             }
         }
 
-        function handleEditSubmit(event) {
+        async function handleEditSubmit(event) {
             event.preventDefault();
-
             const id = Number(document.getElementById('editId').value);
+            const type = document.getElementById('editType').value;
+            const customName = type === 'Lain-lain' ? document.getElementById('editCustomName').value.trim() : '';
+            const date = document.getElementById('editDate').value;
+            const amount = parseCurrencyString(document.getElementById('editAmount').value);
+            const note = document.getElementById('editNote').value.trim();
+
+            if (type === 'Lain-lain' && !customName) {
+                showToast('Nama pengeluaran lainnya wajib diisi.', 'warning');
+                return;
+            }
+            if (!date || amount <= 0) {
+                showToast('Tanggal dan nominal harus valid.', 'warning');
+                return;
+            }
+
             const idx = expenses.findIndex(e => e.id === id);
             if (idx === -1) return;
 
-            const typeVal = document.getElementById('editType').value;
-            const customNameVal = typeVal === 'Lain-lain' ? document.getElementById('editCustomName').value.trim() : '';
-            const dateVal = document.getElementById('editDate').value;
-            const amountVal = parseCurrencyValue(document.getElementById('editAmount').value);
-            const noteVal = document.getElementById('editNote').value.trim();
-
-            if (!dateVal || amountVal <= 0) {
-                showToast('Tanggal dan jumlah pembayaran harus valid.', 'error');
-                return;
-            }
-            if (typeVal === 'Lain-lain' && !customNameVal) {
-                showToast('Nama pengeluaran lainnya tidak boleh kosong.', 'error');
-                return;
-            }
-
-            expenses[idx] = {
-                ...expenses[idx],
-                type: typeVal,
-                customName: customNameVal,
-                date: dateVal,
-                amount: amountVal,
-                note: noteVal
-            };
-
+            expenses[idx] = { id, date, type, customName, amount, note };
             saveData();
-            if (isSupabaseConnected()) {
-                supabaseUpsertItems([expenses[idx]]);
-            }
+            renderAll();
             closeEditModal();
-            refreshApp();
-            showToast('Perubahan tagihan berhasil disimpan!', 'success');
+            showToast('Perubahan catatan tagihan berhasil disimpan!', 'success');
+
+            await pushItemToSupabase(expenses[idx]);
         }
 
         function confirmDeleteExpense(id) {
-            const item = expenses.find(e => e.id === id);
+            const item = expenses.find(e => e.id === Number(id));
             if (!item) return;
+            const titleName = item.customName ? `${item.type} (${item.customName})` : item.type;
+            const info = getDateInfo(item.date);
 
-            const p = parseDateParts(item.date);
-            const label = item.customName ? `${item.type} - ${item.customName}` : item.type;
-            showModernMsgBox({
-                title: 'Hapus Catatan Tagihan?',
-                message: `Anda akan menghapus tagihan ${label} sebesar ${formatRupiah(item.amount)} pada ${p.formatted}.`,
+            openModernMsgBox({
                 type: 'danger',
+                title: 'Hapus Catatan Tagihan?',
+                text: `Anda akan menghapus catatan ${titleName} sebesar ${formatRupiah(item.amount)} pada ${info.fullLabel}. Tindakan ini tidak dapat dibatalkan.`,
                 confirmText: 'Ya, Hapus',
-                onConfirm: () => {
-                    expenses = expenses.filter(e => e.id !== id);
+                onConfirm: async () => {
+                    expenses = expenses.filter(e => e.id !== Number(id));
                     saveData();
-                    if (isSupabaseConnected()) {
-                        supabaseDeleteItem(id);
-                    }
-                    refreshApp();
+                    renderAll();
                     showToast('Catatan tagihan berhasil dihapus.', 'info');
+                    await deleteItemFromSupabase(id);
                 }
             });
         }
 
         /**
          * =====================================================================
-         * FILTER & PENYARINGAN DATA
+         * FILTER & PERHITUNGAN REKAP OTOMATIS
          * =====================================================================
          */
         function populateYearFilter() {
             const select = document.getElementById('filterYear');
             if (!select) return;
-            const prevValue = select.value;
-
-            const years = Array.from(new Set(expenses.map(e => parseDateParts(e.date).year)))
-                .sort((a, b) => b - a);
+            const prevVal = select.value;
+            const years = Array.from(new Set(expenses.map(e => getDateInfo(e.date).year))).sort((a, b) => b - a);
+            const curYear = new Date().getFullYear();
+            if (!years.includes(curYear)) years.unshift(curYear);
 
             select.innerHTML = '<option value="ALL">Semua Tahun</option>' +
-                years.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+                years.map(y => `<option value="${y}">${y}</option>`).join('');
 
-            if (prevValue === 'ALL' || years.includes(Number(prevValue))) {
-                select.value = prevValue;
-            } else {
-                select.value = 'ALL';
+            if (prevVal === 'ALL' || years.includes(Number(prevVal))) {
+                select.value = prevVal;
             }
         }
 
         function getFilteredExpenses() {
-            const yearVal = document.getElementById('filterYear').value;
-            const monthVal = document.getElementById('filterMonth').value;
-            const typeVal = document.getElementById('filterType').value;
-            const searchVal = document.getElementById('filterSearch').value.trim().toLowerCase();
+            const yVal = document.getElementById('filterYear').value;
+            const mVal = document.getElementById('filterMonth').value;
+            const tVal = document.getElementById('filterType').value;
+            const qVal = document.getElementById('filterSearch').value.trim().toLowerCase();
 
-            return expenses
-                .filter(item => {
-                    const p = parseDateParts(item.date);
-                    if (yearVal !== 'ALL' && p.year !== Number(yearVal)) return false;
-                    if (monthVal !== 'ALL' && p.monthIndex !== Number(monthVal)) return false;
-                    if (typeVal !== 'ALL' && item.type !== typeVal) return false;
-                    if (searchVal) {
-                        const hay = `${item.type} ${item.customName || ''} ${item.note || ''} ${p.formatted}`.toLowerCase();
-                        if (!hay.includes(searchVal)) return false;
-                    }
-                    return true;
-                })
-                .sort((a, b) => {
-                    if (b.date !== a.date) return b.date.localeCompare(a.date);
-                    return b.id - a.id;
-                });
+            return expenses.filter(item => {
+                const info = getDateInfo(item.date);
+                if (yVal !== 'ALL' && String(info.year) !== yVal) return false;
+                if (mVal !== 'ALL' && String(info.monthIdx) !== mVal) return false;
+                if (tVal !== 'ALL' && item.type !== tVal) return false;
+                if (qVal) {
+                    const haystack = `${item.type} ${item.customName} ${item.note} ${info.fullLabel}`.toLowerCase();
+                    if (!haystack.includes(qVal)) return false;
+                }
+                return true;
+            }).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
         }
 
         function applyFilters() {
-            const yearVal = document.getElementById('filterYear').value;
-            const monthVal = document.getElementById('filterMonth').value;
-            const typeVal = document.getElementById('filterType').value;
-            const searchVal = document.getElementById('filterSearch').value.trim();
+            const yVal = document.getElementById('filterYear').value;
+            const mVal = document.getElementById('filterMonth').value;
+            const tVal = document.getElementById('filterType').value;
+            const qVal = document.getElementById('filterSearch').value.trim();
 
-            const hasFilter = yearVal !== 'ALL' || monthVal !== 'ALL' || typeVal !== 'ALL' || searchVal !== '';
+            const hasFilter = yVal !== 'ALL' || mVal !== 'ALL' || tVal !== 'ALL' || qVal !== '';
             const resetBtn = document.getElementById('btnResetFilter');
             if (resetBtn) resetBtn.classList.toggle('hidden', !hasFilter);
 
-            renderAllViews();
+            renderDashboard();
         }
 
         function resetFilters() {
@@ -1869,180 +2156,154 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             document.getElementById('filterType').value = 'ALL';
             document.getElementById('filterSearch').value = '';
             applyFilters();
-            showToast('Semua filter direset.', 'info');
         }
 
-        function buildPeriodLabel() {
-            const yearVal = document.getElementById('filterYear').value;
-            const monthVal = document.getElementById('filterMonth').value;
-            const typeVal = document.getElementById('filterType').value;
+        function getPeriodLabelText() {
+            const yVal = document.getElementById('filterYear').value;
+            const mVal = document.getElementById('filterMonth').value;
+            const tVal = document.getElementById('filterType').value;
 
             const parts = [];
-            if (monthVal !== 'ALL') parts.push(BULAN_ID[Number(monthVal)]);
-            if (yearVal !== 'ALL') parts.push(`Tahun ${yearVal}`);
-            if (parts.length === 0) parts.push('Semua Periode');
-            if (typeVal !== 'ALL') parts.push(`• ${typeVal}`);
-            return parts.join(' ');
+            if (mVal !== 'ALL') parts.push(BULAN_ID[Number(mVal)]);
+            if (yVal !== 'ALL') parts.push(yVal);
+            let label = parts.length ? parts.join(' ') : 'Semua Periode';
+            if (tVal !== 'ALL') label += ` • ${tVal}`;
+            return label;
         }
 
         /**
          * =====================================================================
-         * RENDER UTAMA DASHBOARD, GRAFIK & REKAP LENGKAP
+         * RENDER SEMUA KOMPONEN DASHBOARD & MOBILE
          * =====================================================================
          */
-        function refreshApp() {
+        function renderAll() {
             populateYearFilter();
-            renderAllViews();
+            renderMobileQuickSummary();
+            renderDashboard();
         }
 
-        function renderAllViews() {
-            const filtered = getFilteredExpenses();
-            renderMobileBanner();
-            renderMobileRecent();
-            renderKPIs(filtered);
-            renderDonutChart(filtered);
-            renderDayOfWeekRecap(filtered);
-            renderCustomBreakdown(filtered);
-            renderDailyRecap(filtered);
-            renderMonthlyRecap(filtered);
-            renderYearlyRecap(filtered);
-        }
-
-        function renderMobileBanner() {
+        function renderMobileQuickSummary() {
             const now = new Date();
-            const curY = now.getFullYear();
-            const curM = now.getMonth();
-            const monthTotal = expenses
-                .filter(item => {
-                    const p = parseDateParts(item.date);
-                    return p.year === curY && p.monthIndex === curM;
-                })
-                .reduce((sum, item) => sum + item.amount, 0);
+            const curYear = now.getFullYear();
+            const curMonth = now.getMonth();
 
-            const labelEl = document.getElementById('mobileCurrentMonthLabel');
-            const totalEl = document.getElementById('mobileCurrentMonthTotal');
-            if (labelEl) labelEl.textContent = `Total ${BULAN_ID[curM]} ${curY}`;
-            if (totalEl) totalEl.textContent = formatRupiah(monthTotal);
-        }
+            const thisMonthItems = expenses.filter(e => {
+                const info = getDateInfo(e.date);
+                return info.year === curYear && info.monthIdx === curMonth;
+            });
+            const totalMonth = thisMonthItems.reduce((sum, e) => sum + Number(e.amount), 0);
 
-        function renderMobileRecent() {
-            const container = document.getElementById('mobileRecentList');
-            if (!container) return;
+            const mLabel = document.getElementById('mobileCurrentMonthLabel');
+            const mTotal = document.getElementById('mobileCurrentMonthTotal');
+            if (mLabel) mLabel.textContent = `Total ${BULAN_ID[curMonth]} ${curYear}`;
+            if (mTotal) mTotal.textContent = formatRupiah(totalMonth);
 
-            const recent = [...expenses]
-                .sort((a, b) => (b.date !== a.date ? b.date.localeCompare(a.date) : b.id - a.id))
-                .slice(0, 3);
-
-            if (recent.length === 0) {
-                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada catatan tagihan.</p>';
+            // 3 transaksi terakhir di bawah form HP
+            const recentEl = document.getElementById('mobileRecentList');
+            if (!recentEl) return;
+            const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 3);
+            if (!sorted.length) {
+                recentEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada catatan tagihan.</p>`;
                 return;
             }
-
-            container.innerHTML = recent.map(item => {
-                const style = CATEGORY_STYLE[item.type] || CATEGORY_STYLE['Lain-lain'];
-                const p = parseDateParts(item.date);
-                const title = item.customName ? `${item.type}: ${item.customName}` : item.type;
+            recentEl.innerHTML = sorted.map(item => {
+                const meta = CATEGORY_META[item.type] || CATEGORY_META['Lain-lain'];
+                const info = getDateInfo(item.date);
+                const title = item.customName ? `${item.customName}` : item.type;
                 return `
                     <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-9 h-9 rounded-xl ${style.badgeBg} flex items-center justify-center shrink-0">
-                                ${style.iconSvg}
-                            </span>
+                            <span class="w-9 h-9 rounded-xl ${meta.badge} flex items-center justify-center shrink-0">${meta.icon}</span>
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-slate-800 dark:text-white truncate">${escapeHtml(title)}</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${p.dayName}, ${p.day} ${p.monthName} ${p.year}</p>
+                                <p class="text-sm font-bold text-slate-800 dark:text-white truncate">${escapeHtml(title)}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${info.dayName}, ${info.shortLabel}</p>
                             </div>
                         </div>
-                        <p class="text-xs font-extrabold text-slate-900 dark:text-white shrink-0">${formatRupiah(item.amount)}</p>
+                        <p class="text-sm font-extrabold text-slate-900 dark:text-white shrink-0">${formatRupiah(item.amount)}</p>
                     </div>
                 `;
             }).join('');
         }
 
-        function renderKPIs(list) {
-            const grandTotal = list.reduce((sum, e) => sum + e.amount, 0);
-            const count = list.length;
-            const avg = count > 0 ? Math.round(grandTotal / count) : 0;
+        function renderDashboard() {
+            const list = getFilteredExpenses();
+            const grandTotal = list.reduce((sum, e) => sum + Number(e.amount), 0);
+            const avg = list.length ? Math.round(grandTotal / list.length) : 0;
 
-            document.getElementById('kpiPeriodLabel').textContent = buildPeriodLabel();
+            // KPI Utama
+            document.getElementById('kpiPeriodLabel').textContent = getPeriodLabelText();
             document.getElementById('kpiGrandTotal').textContent = formatRupiah(grandTotal);
-            document.getElementById('kpiTotalCount').textContent = `${count} catatan`;
+            document.getElementById('kpiTotalCount').textContent = `${list.length} catatan`;
             document.getElementById('kpiAverage').textContent = formatRupiah(avg);
 
-            const sums = { 'Air': 0, 'Listrik': 0, 'Laundry': 0, 'Lain-lain': 0 };
-            const cnts = { 'Air': 0, 'Listrik': 0, 'Laundry': 0, 'Lain-lain': 0 };
-
+            // Hitung per kategori
+            const catTotals = { 'Air': 0, 'Listrik': 0, 'Laundry': 0, 'Lain-lain': 0 };
+            const catCounts = { 'Air': 0, 'Listrik': 0, 'Laundry': 0, 'Lain-lain': 0 };
             list.forEach(item => {
-                const c = sums.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
-                sums[c] += item.amount;
-                cnts[c] += 1;
+                const key = catTotals.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
+                catTotals[key] += Number(item.amount);
+                catCounts[key] += 1;
             });
 
-            const mapIds = [
-                { key: 'Air', kpi: 'kpiAir', pct: 'pctAir', cnt: 'cntAir' },
-                { key: 'Listrik', kpi: 'kpiListrik', pct: 'pctListrik', cnt: 'cntListrik' },
-                { key: 'Laundry', kpi: 'kpiLaundry', pct: 'pctLaundry', cnt: 'cntLaundry' },
-                { key: 'Lain-lain', kpi: 'kpiLain', pct: 'pctLain', cnt: 'cntLain' }
-            ];
-
-            mapIds.forEach(m => {
-                const val = sums[m.key];
+            const setCatCard = (key, kpiId, pctId, cntId) => {
+                const val = catTotals[key];
+                const cnt = catCounts[key];
                 const pct = grandTotal > 0 ? Math.round((val / grandTotal) * 100) : 0;
-                document.getElementById(m.kpi).textContent = formatRupiah(val);
-                document.getElementById(m.pct).textContent = `${pct}%`;
-                document.getElementById(m.cnt).textContent = `${cnts[m.key]}x bayar`;
-            });
+                document.getElementById(kpiId).textContent = formatRupiah(val);
+                document.getElementById(pctId).textContent = `${pct}%`;
+                document.getElementById(cntId).textContent = `${cnt}x bayar`;
+            };
+
+            setCatCard('Air', 'kpiAir', 'pctAir', 'cntAir');
+            setCatCard('Listrik', 'kpiListrik', 'pctListrik', 'cntListrik');
+            setCatCard('Laundry', 'kpiLaundry', 'pctLaundry', 'cntLaundry');
+            setCatCard('Lain-lain', 'kpiLain', 'pctLain', 'cntLain');
+
+            renderDonutChart(catTotals, grandTotal, list.length);
+            renderDayOfWeekRecap(list);
+            renderCustomBreakdown(list);
+            renderDailyRecap(list);
+            renderMonthlyRecap(list);
+            renderYearlyRecap(list);
         }
 
-        function renderDonutChart(list) {
+        function renderDonutChart(catTotals, grandTotal, totalCount) {
             const svg = document.getElementById('donutChartSvg');
             const legend = document.getElementById('donutLegend');
-            const centerCount = document.getElementById('donutCenterCount');
+            const center = document.getElementById('donutCenterCount');
             if (!svg || !legend) return;
 
-            const grandTotal = list.reduce((sum, e) => sum + e.amount, 0);
-            centerCount.textContent = list.length;
+            if (center) center.textContent = totalCount;
 
-            const categories = ['Air', 'Listrik', 'Laundry', 'Lain-lain'];
-            const sums = { 'Air': 0, 'Listrik': 0, 'Laundry': 0, 'Lain-lain': 0 };
-            list.forEach(item => {
-                const c = sums.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
-                sums[c] += item.amount;
-            });
-
-            let circlesHtml = '<circle cx="18" cy="18" r="15.9155" fill="transparent" stroke="currentColor" stroke-width="3.6" class="text-slate-100 dark:text-slate-800"></circle>';
-            let offset = 0;
+            const cats = ['Air', 'Listrik', 'Laundry', 'Lain-lain'];
+            let cumulativePct = 0;
+            let circles = '<circle cx="18" cy="18" r="15.9155" fill="transparent" stroke="currentColor" stroke-width="3.6" class="text-slate-100 dark:text-slate-800"></circle>';
 
             if (grandTotal > 0) {
-                categories.forEach(cat => {
-                    const pct = (sums[cat] / grandTotal) * 100;
-                    if (pct > 0) {
-                        const dashArray = `${pct.toFixed(2)} ${(100 - pct).toFixed(2)}`;
-                        circlesHtml += `
-                            <circle cx="18" cy="18" r="15.9155" fill="transparent"
-                                stroke="${CATEGORY_STYLE[cat].color}" stroke-width="3.8"
-                                stroke-dasharray="${dashArray}" stroke-dashoffset="${(-offset).toFixed(2)}"
-                                class="transition-all duration-500">
-                            </circle>
-                        `;
-                        offset += pct;
-                    }
+                cats.forEach(c => {
+                    const val = catTotals[c];
+                    if (val <= 0) return;
+                    const pct = (val / grandTotal) * 100;
+                    const dashArray = `${pct} ${100 - pct}`;
+                    const dashOffset = 100 - cumulativePct;
+                    circles += `<circle cx="18" cy="18" r="15.9155" fill="transparent" stroke="${CATEGORY_META[c].color}" stroke-width="3.8" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}"></circle>`;
+                    cumulativePct += pct;
                 });
             }
-            svg.innerHTML = circlesHtml;
+            svg.innerHTML = circles;
 
-            legend.innerHTML = categories.map(cat => {
-                const val = sums[cat];
+            legend.innerHTML = cats.map(c => {
+                const val = catTotals[c];
                 const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : '0.0';
                 return `
                     <div class="flex items-center justify-between gap-2 text-xs">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${CATEGORY_STYLE[cat].color}"></span>
-                            <span class="font-semibold text-slate-700 dark:text-slate-200 truncate">${cat}</span>
+                            <span class="w-2.5 h-2.5 rounded-full ${CATEGORY_META[c].dot} shrink-0"></span>
+                            <span class="font-semibold text-slate-700 dark:text-slate-200 truncate">${c}</span>
                         </div>
-                        <div class="text-right shrink-0">
+                        <div class="flex items-center gap-2 shrink-0">
                             <span class="font-bold text-slate-900 dark:text-white">${formatRupiah(val)}</span>
-                            <span class="text-[11px] text-slate-400 ml-1">(${pct}%)</span>
+                            <span class="text-[11px] text-slate-400 w-11 text-right">(${pct}%)</span>
                         </div>
                     </div>
                 `;
@@ -2053,28 +2314,29 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             const container = document.getElementById('dayOfWeekRecap');
             if (!container) return;
 
-            const dayTotals = Array(7).fill(0);
-            const dayCounts = Array(7).fill(0);
-
+            const totals = Array(7).fill(0);
+            const counts = Array(7).fill(0);
             list.forEach(item => {
-                const p = parseDateParts(item.date);
-                dayTotals[p.dayIndex] += item.amount;
-                dayCounts[p.dayIndex] += 1;
+                const dIdx = getDateInfo(item.date).dayIdx;
+                totals[dIdx] += Number(item.amount);
+                counts[dIdx] += 1;
             });
 
-            const maxVal = Math.max(...dayTotals, 1);
+            const maxVal = Math.max(...totals, 1);
 
             container.innerHTML = HARI_ORDER.map(dayIdx => {
-                const val = dayTotals[dayIdx];
-                const cnt = dayCounts[dayIdx];
+                const val = totals[dayIdx];
+                const cnt = counts[dayIdx];
                 const widthPct = val > 0 ? Math.max(4, Math.round((val / maxVal) * 100)) : 0;
                 return `
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-slate-700 dark:text-slate-200">${HARI_ID[dayIdx]} <span class="text-[11px] font-normal text-slate-400">(${cnt}x)</span></span>
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">
+                                ${HARI_ID[dayIdx]} <span class="font-normal text-slate-400">(${cnt}x)</span>
+                            </span>
                             <span class="font-bold text-slate-900 dark:text-white">${formatRupiah(val)}</span>
                         </div>
-                        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                             <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-500" style="width: ${widthPct}%"></div>
                         </div>
                     </div>
@@ -2088,42 +2350,42 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             if (!card || !container) return;
 
             const customItems = list.filter(e => e.type === 'Lain-lain');
-            if (customItems.length === 0) {
+            if (!customItems.length) {
                 card.classList.add('hidden');
                 return;
             }
-
             card.classList.remove('hidden');
-            const map = {};
+
+            const grouped = {};
             customItems.forEach(item => {
-                const key = (item.customName || 'Lainnya').trim();
-                if (!map[key]) map[key] = { name: key, total: 0, count: 0 };
-                map[key].total += item.amount;
-                map[key].count += 1;
+                const name = item.customName || 'Lainnya';
+                if (!grouped[name]) grouped[name] = { total: 0, count: 0 };
+                grouped[name].total += Number(item.amount);
+                grouped[name].count += 1;
             });
 
-            const sorted = Object.values(map).sort((a, b) => b.total - a.total);
-            container.innerHTML = sorted.map(row => `
-                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/60">
-                    <div class="min-w-0">
-                        <p class="text-sm font-bold text-slate-800 dark:text-white truncate">${escapeHtml(row.name)}</p>
-                        <p class="text-[11px] text-emerald-700 dark:text-emerald-400">${row.count}x pembayaran</p>
+            const entries = Object.entries(grouped).sort((a, b) => b[1].total - a[1].total);
+            container.innerHTML = entries.map(([name, stat]) => `
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/50">
+                    <div class="min-w-0 pr-2">
+                        <p class="text-sm font-bold text-slate-800 dark:text-white truncate">${escapeHtml(name)}</p>
+                        <p class="text-[11px] text-emerald-700 dark:text-emerald-400">${stat.count}x transaksi</p>
                     </div>
-                    <p class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0">${formatRupiah(row.total)}</p>
+                    <p class="text-sm font-extrabold text-slate-900 dark:text-white shrink-0">${formatRupiah(stat.total)}</p>
                 </div>
             `).join('');
         }
 
-        function renderEmptyState(text) {
+        function renderEmptyState(message) {
             return `
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-10 text-center shadow-soft border border-slate-200/70 dark:border-slate-800">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-3">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-dashed border-slate-300 dark:border-slate-700">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                         </svg>
                     </div>
-                    <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${escapeHtml(text)}</p>
-                    <p class="text-xs text-slate-400 mt-1">Catat tagihan baru atau ubah filter untuk melihat rekap otomatis.</p>
+                    <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${escapeHtml(message)}</p>
+                    <p class="text-xs text-slate-400 mt-1">Catat tagihan pertama Anda atau ubah filter periode di atas.</p>
                 </div>
             `;
         }
@@ -2132,54 +2394,50 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             const container = document.getElementById('dailyRecapContainer');
             if (!container) return;
 
-            if (list.length === 0) {
-                container.innerHTML = renderEmptyState('Belum ada transaksi pada periode ini');
+            if (!list.length) {
+                container.innerHTML = renderEmptyState('Belum ada catatan pada filter ini');
                 return;
             }
 
-            const dateMap = {};
+            const grouped = {};
             list.forEach(item => {
-                if (!dateMap[item.date]) {
-                    dateMap[item.date] = { date: item.date, items: [], total: 0 };
-                }
-                dateMap[item.date].items.push(item);
-                dateMap[item.date].total += item.amount;
+                if (!grouped[item.date]) grouped[item.date] = [];
+                grouped[item.date].push(item);
             });
 
-            const groups = Object.values(dateMap).sort((a, b) => b.date.localeCompare(a.date));
+            const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
 
-            container.innerHTML = groups.map(group => {
-                const p = parseDateParts(group.date);
-                const rowsHtml = group.items.map(item => {
-                    const style = CATEGORY_STYLE[item.type] || CATEGORY_STYLE['Lain-lain'];
+            container.innerHTML = sortedDates.map(dateKey => {
+                const items = grouped[dateKey];
+                const info = getDateInfo(dateKey);
+                const subtotal = items.reduce((s, e) => s + Number(e.amount), 0);
+
+                const rowsHtml = items.map(item => {
+                    const meta = CATEGORY_META[item.type] || CATEGORY_META['Lain-lain'];
                     const title = item.customName ? `${item.type} — ${item.customName}` : item.type;
                     return `
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3 border-t border-slate-100 dark:border-slate-800/80 first:border-t-0">
-                            <div class="flex items-start sm:items-center gap-3 min-w-0">
-                                <span class="w-10 h-10 rounded-xl ${style.badgeBg} flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-                                    ${style.iconSvg}
-                                </span>
+                        <div class="flex items-center justify-between gap-3 py-3 border-t border-slate-100 dark:border-slate-800/80 first:border-t-0">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-10 h-10 rounded-xl ${meta.badge} flex items-center justify-center shrink-0">${meta.icon}</span>
                                 <div class="min-w-0">
                                     <p class="text-sm font-bold text-slate-800 dark:text-white truncate">${escapeHtml(title)}</p>
-                                    ${item.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(item.note)}</p>` : '<p class="text-[11px] text-slate-400 mt-0.5">Tanpa catatan</p>'}
+                                    ${item.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.note)}</p>` : `<p class="text-[11px] text-slate-400">Tanpa catatan</p>`}
                                 </div>
                             </div>
-                            <div class="flex items-center justify-between sm:justify-end gap-3 pl-13 sm:pl-0">
-                                <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${formatRupiah(item.amount)}</span>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" onclick="openEditModal(${item.id})" title="Edit"
-                                        class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:text-indigo-400 dark:hover:bg-indigo-950/60 transition active:scale-95">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                        </svg>
-                                    </button>
-                                    <button type="button" onclick="confirmDeleteExpense(${item.id})" title="Hapus"
-                                        class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/60 transition active:scale-95">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                        </svg>
-                                    </button>
-                                </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <p class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mr-1">${formatRupiah(item.amount)}</p>
+                                <button type="button" onclick="openEditModal(${item.id})" title="Edit"
+                                    class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </button>
+                                <button type="button" onclick="confirmDeleteExpense(${item.id})" title="Hapus"
+                                    class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
                     `;
@@ -2189,15 +2447,10 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-soft border border-slate-200/70 dark:border-slate-800">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-1 border-b border-slate-100 dark:border-slate-800">
                             <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
-                                    ${p.dayName}
-                                </span>
-                                <h4 class="text-sm font-bold text-slate-800 dark:text-white">${p.day} ${p.monthName} ${p.year}</h4>
+                                <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">${info.dayName}</span>
+                                <h4 class="text-sm font-bold text-slate-800 dark:text-white">${info.dateNum} ${info.monthName} ${info.year}</h4>
                             </div>
-                            <div class="text-right">
-                                <span class="text-[11px] text-slate-400 mr-1.5">Subtotal:</span>
-                                <span class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">${formatRupiah(group.total)}</span>
-                            </div>
+                            <span class="text-xs sm:text-sm font-extrabold text-indigo-600 dark:text-indigo-400">Subtotal: ${formatRupiah(subtotal)}</span>
                         </div>
                         <div>${rowsHtml}</div>
                     </div>
@@ -2205,132 +2458,142 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
             }).join('');
         }
 
+        function buildMonthlyMap(list) {
+            const map = {};
+            list.forEach(item => {
+                const info = getDateInfo(item.date);
+                if (!map[info.monthKey]) {
+                    map[info.monthKey] = {
+                        key: info.monthKey,
+                        label: `${info.monthName} ${info.year}`,
+                        year: info.year,
+                        monthIdx: info.monthIdx,
+                        total: 0,
+                        count: 0,
+                        Air: 0,
+                        Listrik: 0,
+                        Laundry: 0,
+                        'Lain-lain': 0
+                    };
+                }
+                const g = map[info.monthKey];
+                g.total += Number(item.amount);
+                g.count += 1;
+                const catKey = g.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
+                g[catKey] += Number(item.amount);
+            });
+            return Object.values(map).sort((a, b) => b.key.localeCompare(a.key));
+        }
+
         function renderMonthlyRecap(list) {
             const container = document.getElementById('monthlyRecapContainer');
             if (!container) return;
 
-            if (list.length === 0) {
-                container.innerHTML = renderEmptyState('Belum ada rekap bulanan untuk ditampilkan');
+            const months = buildMonthlyMap(list);
+            if (!months.length) {
+                container.innerHTML = renderEmptyState('Belum ada rekap bulanan');
                 return;
             }
 
-            const monthMap = {};
-            list.forEach(item => {
-                const p = parseDateParts(item.date);
-                if (!monthMap[p.monthKey]) {
-                    monthMap[p.monthKey] = {
-                        key: p.monthKey,
-                        label: `${p.monthName} ${p.year}`,
-                        count: 0,
-                        Air: 0, Listrik: 0, Laundry: 0, 'Lain-lain': 0,
-                        total: 0
-                    };
-                }
-                const m = monthMap[p.monthKey];
-                const c = m.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
-                m[c] += item.amount;
-                m.total += item.amount;
-                m.count += 1;
-            });
-
-            const rows = Object.values(monthMap).sort((a, b) => b.key.localeCompare(a.key));
-            container.innerHTML = rows.map(m => `
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-soft border border-slate-200/70 dark:border-slate-800">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+            container.innerHTML = months.map(m => `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-soft border border-slate-200/70 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div>
                             <h4 class="text-base font-extrabold text-slate-900 dark:text-white">${m.label}</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">${m.count} transaksi tercatat</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">${m.count} transaksi • Rata-rata ${formatRupiah(m.total / m.count)}</p>
                         </div>
-                        <div class="text-right">
-                            <p class="text-[11px] text-slate-400">Total Bulanan</p>
-                            <p class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${formatRupiah(m.total)}</p>
-                        </div>
+                        <p class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${formatRupiah(m.total)}</p>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <div class="p-3 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30">
                             <p class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">Air</p>
-                            <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">${formatRupiah(m.Air)}</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatRupiah(m.Air)}</p>
                         </div>
-                        <div class="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30">
+                        <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30">
                             <p class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Listrik</p>
-                            <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">${formatRupiah(m.Listrik)}</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatRupiah(m.Listrik)}</p>
                         </div>
-                        <div class="p-3 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30">
+                        <div class="p-2.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/30">
                             <p class="text-[11px] font-semibold text-violet-600 dark:text-violet-400">Laundry</p>
-                            <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">${formatRupiah(m.Laundry)}</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatRupiah(m.Laundry)}</p>
                         </div>
-                        <div class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30">
+                        <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30">
                             <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Lain-lain</p>
-                            <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">${formatRupiah(m['Lain-lain'])}</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatRupiah(m['Lain-lain'])}</p>
                         </div>
                     </div>
                 </div>
             `).join('');
         }
 
+        function buildYearlyMap(list) {
+            const map = {};
+            list.forEach(item => {
+                const info = getDateInfo(item.date);
+                const y = String(info.year);
+                if (!map[y]) {
+                    map[y] = {
+                        year: info.year,
+                        total: 0,
+                        count: 0,
+                        monthsSet: new Set(),
+                        Air: 0,
+                        Listrik: 0,
+                        Laundry: 0,
+                        'Lain-lain': 0
+                    };
+                }
+                const g = map[y];
+                g.total += Number(item.amount);
+                g.count += 1;
+                g.monthsSet.add(info.monthIdx);
+                const catKey = g.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
+                g[catKey] += Number(item.amount);
+            });
+            return Object.values(map).sort((a, b) => b.year - a.year);
+        }
+
         function renderYearlyRecap(list) {
             const container = document.getElementById('yearlyRecapContainer');
             if (!container) return;
 
-            if (list.length === 0) {
-                container.innerHTML = renderEmptyState('Belum ada rekap tahunan untuk ditampilkan');
+            const years = buildYearlyMap(list);
+            if (!years.length) {
+                container.innerHTML = renderEmptyState('Belum ada rekap tahunan');
                 return;
             }
 
-            const yearMap = {};
-            list.forEach(item => {
-                const p = parseDateParts(item.date);
-                if (!yearMap[p.year]) {
-                    yearMap[p.year] = {
-                        year: p.year,
-                        months: new Set(),
-                        count: 0,
-                        Air: 0, Listrik: 0, Laundry: 0, 'Lain-lain': 0,
-                        total: 0
-                    };
-                }
-                const y = yearMap[p.year];
-                const c = y.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
-                y[c] += item.amount;
-                y.total += item.amount;
-                y.count += 1;
-                y.months.add(p.monthIndex);
-            });
-
-            const rows = Object.values(yearMap).sort((a, b) => b.year - a.year);
-            container.innerHTML = rows.map(y => {
-                const avgPerMonth = y.months.size > 0 ? Math.round(y.total / y.months.size) : 0;
+            container.innerHTML = years.map(y => {
+                const activeMonths = y.monthsSet.size || 1;
+                const avgPerMonth = Math.round(y.total / activeMonths);
                 return `
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-soft border border-slate-200/70 dark:border-slate-800">
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h4 class="text-lg font-extrabold text-slate-900 dark:text-white">Tahun ${y.year}</h4>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-300">${y.months.size} bulan aktif</span>
+                                    <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-indigo-600 text-white">Tahun ${y.year}</span>
+                                    <span class="text-xs text-slate-500 dark:text-slate-400">${y.count} transaksi (${activeMonths} bulan aktif)</span>
                                 </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${y.count} transaksi • Rata-rata ${formatRupiah(avgPerMonth)}/bulan</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Rata-rata per bulan aktif: <b class="text-slate-700 dark:text-slate-200">${formatRupiah(avgPerMonth)}</b></p>
                             </div>
-                            <div class="text-right">
-                                <p class="text-[11px] text-slate-400">Akumulasi Tahunan</p>
-                                <p class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">${formatRupiah(y.total)}</p>
-                            </div>
+                            <p class="text-xl font-extrabold text-slate-900 dark:text-white">${formatRupiah(y.total)}</p>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                             <div class="p-3 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30">
-                                <p class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">Air</p>
-                                <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">${formatRupiah(y.Air)}</p>
+                                <p class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">Total Air</p>
+                                <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatRupiah(y.Air)}</p>
                             </div>
                             <div class="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30">
-                                <p class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Listrik</p>
-                                <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">${formatRupiah(y.Listrik)}</p>
+                                <p class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Total Listrik</p>
+                                <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatRupiah(y.Listrik)}</p>
                             </div>
                             <div class="p-3 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30">
-                                <p class="text-[11px] font-semibold text-violet-600 dark:text-violet-400">Laundry</p>
-                                <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">${formatRupiah(y.Laundry)}</p>
+                                <p class="text-[11px] font-semibold text-violet-600 dark:text-violet-400">Total Laundry</p>
+                                <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatRupiah(y.Laundry)}</p>
                             </div>
                             <div class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30">
-                                <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Lain-lain</p>
-                                <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">${formatRupiah(y['Lain-lain'])}</p>
+                                <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Total Lain-lain</p>
+                                <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatRupiah(y['Lain-lain'])}</p>
                             </div>
                         </div>
                     </div>
@@ -2340,841 +2603,292 @@ create policy "Akses penuh Tagihanku" on public.tagihan_expenses for all using (
 
         /**
          * =====================================================================
-         * NAVIGASI TAB DESKTOP & BOTTOM NAV RESPONSIF HP
+         * NAVIGASI TAB DESKTOP & BOTTOM BAR MOBILE
          * =====================================================================
          */
         function switchTab(tabName) {
             activeTab = tabName;
-            document.querySelectorAll('.tab-panel').forEach(panel => {
-                panel.classList.add('hidden');
-            });
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
             const target = document.getElementById(`tab-${tabName}`);
             if (target) target.classList.remove('hidden');
 
             document.querySelectorAll('.desktop-tab').forEach(btn => {
-                const isMatch = btn.getAttribute('data-tab') === tabName;
-                if (isMatch) {
-                    btn.className = 'desktop-tab flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all';
-                } else {
-                    btn.className = 'desktop-tab flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all';
-                }
+                const isAct = btn.getAttribute('data-tab') === tabName;
+                btn.className = 'desktop-tab flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all ' + (
+                    isAct
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                );
             });
-
-            if (activeMobileView !== 'catat') {
-                activeMobileView = tabName;
-                updateMobileNavStyles();
-            }
         }
 
         function switchMobileView(view) {
             activeMobileView = view;
-            if (view !== 'catat') {
-                switchTab(view);
-            }
-            updateResponsiveVisibility();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function updateMobileNavStyles() {
-            document.querySelectorAll('.mnav-btn').forEach(btn => {
-                const isMatch = btn.getAttribute('data-mnav') === activeMobileView;
-                if (isMatch) {
-                    btn.className = 'mnav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 transition-colors';
-                } else {
-                    btn.className = 'mnav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors';
-                }
-            });
-        }
-
-        function updateResponsiveVisibility() {
-            const isDesktop = window.innerWidth >= 1024;
             const formSec = document.getElementById('sectionForm');
             const dashSec = document.getElementById('sectionDashboard');
-            if (!formSec || !dashSec) return;
+            const isDesktop = window.innerWidth >= 1024;
 
-            if (isDesktop) {
-                formSec.classList.remove('hidden');
-                dashSec.classList.remove('hidden');
-            } else {
-                if (activeMobileView === 'catat') {
+            if (!isDesktop) {
+                if (view === 'catat') {
                     formSec.classList.remove('hidden');
                     dashSec.classList.add('hidden');
                 } else {
                     formSec.classList.add('hidden');
                     dashSec.classList.remove('hidden');
+                    switchTab(view);
                 }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                formSec.classList.remove('hidden');
+                dashSec.classList.remove('hidden');
+                if (view !== 'catat') switchTab(view);
             }
-            updateMobileNavStyles();
+
+            document.querySelectorAll('.mnav-btn').forEach(btn => {
+                const isAct = btn.getAttribute('data-mnav') === view;
+                btn.className = 'mnav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ' + (
+                    isAct
+                        ? 'text-indigo-600 dark:text-indigo-400'
+                        : 'text-slate-500 dark:text-slate-400'
+                );
+            });
+        }
+
+        function handleResponsiveLayout() {
+            const formSec = document.getElementById('sectionForm');
+            const dashSec = document.getElementById('sectionDashboard');
+            if (window.innerWidth >= 1024) {
+                formSec.classList.remove('hidden');
+                dashSec.classList.remove('hidden');
+            } else {
+                switchMobileView(activeMobileView);
+            }
         }
 
         /**
          * =====================================================================
-         * EKSPOR EXCEL (.XLSX), SALIN REKAP WHATSAPP & PENGATURAN DATA
+         * EKSPOR EXCEL (.XLSX) MULTI-SHEET & SALIN REKAP TEKS WHATSAPP
          * =====================================================================
          */
-        function openRecapTextModal() {
-            const filtered = getFilteredExpenses();
-            const periodLabel = buildPeriodLabel();
-            const grandTotal = filtered.reduce((sum, e) => sum + e.amount, 0);
-
-            const sums = { 'Air': 0, 'Listrik': 0, 'Laundry': 0, 'Lain-lain': 0 };
-            filtered.forEach(item => {
-                const c = sums.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
-                sums[c] += item.amount;
-            });
-
-            let text = `📊 *REKAP PENGELUARAN TAGIHANKU*\n`;
-            text += `🗓️ Periode: ${periodLabel}\n`;
-            text += `──────────────────────────\n`;
-            text += `💧 Air: ${formatRupiah(sums.Air)}\n`;
-            text += `⚡ Listrik: ${formatRupiah(sums.Listrik)}\n`;
-            text += `🧺 Laundry: ${formatRupiah(sums.Laundry)}\n`;
-            text += `📦 Lain-lain: ${formatRupiah(sums['Lain-lain'])}\n`;
-            text += `──────────────────────────\n`;
-            text += `💰 *TOTAL: ${formatRupiah(grandTotal)}* (${filtered.length} transaksi)\n`;
-
-            if (filtered.length > 0) {
-                text += `\n📝 *Rincian Transaksi:*\n`;
-                filtered.slice(0, 25).forEach((item, i) => {
-                    const p = parseDateParts(item.date);
-                    const name = item.customName ? `${item.type} (${item.customName})` : item.type;
-                    const note = item.note ? ` - ${item.note}` : '';
-                    text += `${i + 1}. ${p.dayName}, ${p.day}/${p.monthIndex + 1}/${p.year} | ${name}: ${formatRupiah(item.amount)}${note}\n`;
-                });
-                if (filtered.length > 25) {
-                    text += `... dan ${filtered.length - 25} transaksi lainnya.\n`;
-                }
-            }
-
-            document.getElementById('recapTextarea').value = text;
-            openAnimatedModal(document.getElementById('recapTextModal'), document.getElementById('recapTextBox'));
-        }
-
-        function closeRecapTextModal() {
-            closeAnimatedModal(document.getElementById('recapTextModal'), document.getElementById('recapTextBox'));
-        }
-
-        function copyRecapText() {
-            const textarea = document.getElementById('recapTextarea');
-            if (!textarea) return;
-            try {
-                textarea.select();
-                textarea.setSelectionRange(0, 99999);
-                const ok = document.execCommand('copy');
-                if (ok) {
-                    showToast('Rekap teks berhasil disalin! Siap ditempel ke WhatsApp.', 'success');
-                } else {
-                    showToast('Gagal menyalin otomatis, silakan salin manual.', 'error');
-                }
-            } catch (err) {
-                showToast('Gagal menyalin otomatis, silakan salin manual.', 'error');
-            }
-        }
-
-        // Ekspor laporan lengkap ke file Excel asli (.xlsx) berisi 4 sheet: Detail, Per Jenis, Bulanan, Tahunan
         function exportToExcel() {
-            const filtered = getFilteredExpenses();
-            if (filtered.length === 0) {
-                showToast('Tidak ada data untuk diunduh ke Excel.', 'error');
+            const list = getFilteredExpenses();
+            if (!list.length) {
+                showToast('Tidak ada data untuk diekspor ke Excel.', 'warning');
                 return;
             }
-
             if (typeof XLSX === 'undefined') {
-                showToast('Library Excel sedang dimuat atau koneksi offline. Coba lagi sebentar.', 'error');
+                showToast('Library Excel belum termuat. Periksa koneksi internet Anda.', 'error');
                 return;
             }
 
             try {
                 const wb = XLSX.utils.book_new();
-                const periodLabel = document.getElementById('kpiPeriodLabel').textContent;
 
-                // ---------------------------------------------------------
-                // SHEET 1: DETAIL TRANSAKSI LENGKAP
-                // ---------------------------------------------------------
-                let grandTotal = 0;
-                const detailRows = filtered.map((item, idx) => {
-                    const p = parseDateParts(item.date);
-                    grandTotal += item.amount;
+                // Sheet 1: Detail Transaksi
+                const detailRows = list.map((item, idx) => {
+                    const info = getDateInfo(item.date);
                     return {
                         'No': idx + 1,
+                        'Hari': info.dayName,
                         'Tanggal': item.date,
-                        'Hari': p.dayName,
-                        'Bulan': p.monthName,
-                        'Tahun': p.year,
-                        'Jenis Tagihan': item.type,
-                        'Nama Pengeluaran Lainnya': item.customName || '-',
-                        'Jumlah (Rp)': item.amount,
+                        'Bulan': info.monthName,
+                        'Tahun': info.year,
+                        'Jenis': item.type,
+                        'Keterangan Lain-lain': item.customName || '-',
+                        'Jumlah (Rp)': Number(item.amount),
                         'Catatan': item.note || '-'
                     };
                 });
-
-                detailRows.push({
-                    'No': '',
-                    'Tanggal': '',
-                    'Hari': '',
-                    'Bulan': '',
-                    'Tahun': '',
-                    'Jenis Tagihan': 'TOTAL KESELURUHAN',
-                    'Nama Pengeluaran Lainnya': `${filtered.length} transaksi`,
-                    'Jumlah (Rp)': grandTotal,
-                    'Catatan': `Periode: ${periodLabel}`
-                });
-
                 const wsDetail = XLSX.utils.json_to_sheet(detailRows);
                 wsDetail['!cols'] = [
-                    { wch: 5 }, { wch: 13 }, { wch: 10 }, { wch: 12 }, { wch: 8 },
-                    { wch: 18 }, { wch: 24 }, { wch: 16 }, { wch: 28 }
+                    { wch: 5 }, { wch: 10 }, { wch: 13 }, { wch: 12 },
+                    { wch: 8 }, { wch: 12 }, { wch: 22 }, { wch: 15 }, { wch: 28 }
                 ];
                 XLSX.utils.book_append_sheet(wb, wsDetail, 'Detail Transaksi');
 
-                // ---------------------------------------------------------
-                // SHEET 2: REKAP PER JENIS
-                // ---------------------------------------------------------
-                const catOrder = ['Air', 'Listrik', 'Laundry', 'Lain-lain'];
-                const catSums = { 'Air': 0, 'Listrik': 0, 'Laundry': 0, 'Lain-lain': 0 };
-                const catCounts = { 'Air': 0, 'Listrik': 0, 'Laundry': 0, 'Lain-lain': 0 };
-
-                filtered.forEach(item => {
-                    const c = catSums.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
-                    catSums[c] += item.amount;
-                    catCounts[c] += 1;
+                // Sheet 2: Rekap Per Jenis
+                const cats = ['Air', 'Listrik', 'Laundry', 'Lain-lain'];
+                const grandTotal = list.reduce((s, e) => s + Number(e.amount), 0);
+                const jenisRows = cats.map(c => {
+                    const filtered = list.filter(e => e.type === c);
+                    const total = filtered.reduce((s, e) => s + Number(e.amount), 0);
+                    return {
+                        'Jenis Tagihan': c,
+                        'Jumlah Transaksi': filtered.length,
+                        'Total (Rp)': total,
+                        'Persentase (%)': grandTotal > 0 ? Number(((total / grandTotal) * 100).toFixed(1)) : 0
+                    };
                 });
-
-                const jenisRows = catOrder.map(c => ({
-                    'Jenis Tagihan': c,
-                    'Jumlah Transaksi': catCounts[c],
-                    'Total Pengeluaran (Rp)': catSums[c],
-                    'Persentase (%)': grandTotal > 0 ? Number(((catSums[c] / grandTotal) * 100).toFixed(1)) : 0
-                }));
-
                 jenisRows.push({
-                    'Jenis Tagihan': 'TOTAL',
-                    'Jumlah Transaksi': filtered.length,
-                    'Total Pengeluaran (Rp)': grandTotal,
+                    'Jenis Tagihan': 'GRAND TOTAL',
+                    'Jumlah Transaksi': list.length,
+                    'Total (Rp)': grandTotal,
                     'Persentase (%)': 100
                 });
-
                 const wsJenis = XLSX.utils.json_to_sheet(jenisRows);
-                wsJenis['!cols'] = [{ wch: 18 }, { wch: 18 }, { wch: 22 }, { wch: 16 }];
+                wsJenis['!cols'] = [{ wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 16 }];
                 XLSX.utils.book_append_sheet(wb, wsJenis, 'Rekap Per Jenis');
 
-                // ---------------------------------------------------------
-                // SHEET 3: REKAP BULANAN
-                // ---------------------------------------------------------
-                const monthMap = {};
-                filtered.forEach(item => {
-                    const p = parseDateParts(item.date);
-                    if (!monthMap[p.monthKey]) {
-                        monthMap[p.monthKey] = {
-                            key: p.monthKey,
-                            label: `${p.monthName} ${p.year}`,
-                            count: 0,
-                            Air: 0, Listrik: 0, Laundry: 0, 'Lain-lain': 0,
-                            total: 0
-                        };
-                    }
-                    const m = monthMap[p.monthKey];
-                    const c = m.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
-                    m[c] += item.amount;
-                    m.total += item.amount;
-                    m.count += 1;
-                });
-
-                const monthlyRows = Object.values(monthMap)
-                    .sort((a, b) => b.key.localeCompare(a.key))
-                    .map(m => ({
-                        'Bulan & Tahun': m.label,
-                        'Transaksi': m.count,
-                        'Air (Rp)': m.Air,
-                        'Listrik (Rp)': m.Listrik,
-                        'Laundry (Rp)': m.Laundry,
-                        'Lain-lain (Rp)': m['Lain-lain'],
-                        'Total Bulanan (Rp)': m.total
-                    }));
-
-                const wsBulanan = XLSX.utils.json_to_sheet(monthlyRows);
-                wsBulanan['!cols'] = [
-                    { wch: 18 }, { wch: 11 }, { wch: 15 }, { wch: 15 },
-                    { wch: 15 }, { wch: 15 }, { wch: 18 }
+                // Sheet 3: Rekap Bulanan
+                const monthRows = buildMonthlyMap(list).map(m => ({
+                    'Bulan & Tahun': m.label,
+                    'Transaksi': m.count,
+                    'Air (Rp)': m.Air,
+                    'Listrik (Rp)': m.Listrik,
+                    'Laundry (Rp)': m.Laundry,
+                    'Lain-lain (Rp)': m['Lain-lain'],
+                    'Total Bulan (Rp)': m.total
+                }));
+                const wsBulan = XLSX.utils.json_to_sheet(monthRows);
+                wsBulan['!cols'] = [
+                    { wch: 18 }, { wch: 11 }, { wch: 14 }, { wch: 14 },
+                    { wch: 14 }, { wch: 15 }, { wch: 18 }
                 ];
-                XLSX.utils.book_append_sheet(wb, wsBulanan, 'Rekap Bulanan');
+                XLSX.utils.book_append_sheet(wb, wsBulan, 'Rekap Bulanan');
 
-                // ---------------------------------------------------------
-                // SHEET 4: REKAP TAHUNAN
-                // ---------------------------------------------------------
-                const yearMap = {};
-                filtered.forEach(item => {
-                    const p = parseDateParts(item.date);
-                    if (!yearMap[p.year]) {
-                        yearMap[p.year] = {
-                            year: p.year,
-                            months: new Set(),
-                            count: 0,
-                            Air: 0, Listrik: 0, Laundry: 0, 'Lain-lain': 0,
-                            total: 0
-                        };
-                    }
-                    const y = yearMap[p.year];
-                    const c = y.hasOwnProperty(item.type) ? item.type : 'Lain-lain';
-                    y[c] += item.amount;
-                    y.total += item.amount;
-                    y.count += 1;
-                    y.months.add(p.monthIndex);
-                });
-
-                const yearlyRows = Object.values(yearMap)
-                    .sort((a, b) => b.year - a.year)
-                    .map(y => ({
-                        'Tahun': y.year,
-                        'Bulan Aktif': y.months.size,
-                        'Transaksi': y.count,
-                        'Air (Rp)': y.Air,
-                        'Listrik (Rp)': y.Listrik,
-                        'Laundry (Rp)': y.Laundry,
-                        'Lain-lain (Rp)': y['Lain-lain'],
-                        'Total Tahunan (Rp)': y.total,
-                        'Rata-rata / Bulan (Rp)': y.months.size > 0 ? Math.round(y.total / y.months.size) : 0
-                    }));
-
-                const wsTahunan = XLSX.utils.json_to_sheet(yearlyRows);
-                wsTahunan['!cols'] = [
-                    { wch: 10 }, { wch: 12 }, { wch: 11 }, { wch: 15 }, { wch: 15 },
-                    { wch: 15 }, { wch: 15 }, { wch: 18 }, { wch: 22 }
+                // Sheet 4: Rekap Tahunan
+                const yearRows = buildYearlyMap(list).map(y => ({
+                    'Tahun': y.year,
+                    'Transaksi': y.count,
+                    'Air (Rp)': y.Air,
+                    'Listrik (Rp)': y.Listrik,
+                    'Laundry (Rp)': y.Laundry,
+                    'Lain-lain (Rp)': y['Lain-lain'],
+                    'Total Tahun (Rp)': y.total
+                }));
+                const wsTahun = XLSX.utils.json_to_sheet(yearRows);
+                wsTahun['!cols'] = [
+                    { wch: 10 }, { wch: 11 }, { wch: 14 }, { wch: 14 },
+                    { wch: 14 }, { wch: 15 }, { wch: 18 }
                 ];
-                XLSX.utils.book_append_sheet(wb, wsTahunan, 'Rekap Tahunan');
+                XLSX.utils.book_append_sheet(wb, wsTahun, 'Rekap Tahunan');
 
-                // Unduh file .xlsx
-                const filename = `Rekap_Tagihanku_${getTodayDateString()}.xlsx`;
+                const filename = `Rekap_Tagihanku_${getTodayIso()}.xlsx`;
                 XLSX.writeFile(wb, filename);
                 showToast(`File Excel "${filename}" berhasil diunduh!`, 'success');
             } catch (err) {
-                console.error('Gagal mengekspor Excel:', err);
-                showToast('Terjadi kesalahan saat membuat file Excel (.xlsx).', 'error');
+                showToast('Gagal mengekspor file Excel.', 'error');
             }
         }
 
-        function openDataModal() {
-            openAnimatedModal(document.getElementById('dataModal'), document.getElementById('dataModalBox'));
-        }
+        function openRecapTextModal() {
+            const list = getFilteredExpenses();
+            const grandTotal = list.reduce((s, e) => s + Number(e.amount), 0);
+            const cats = ['Air', 'Listrik', 'Laundry', 'Lain-lain'];
 
-        function closeDataModal() {
-            closeAnimatedModal(document.getElementById('dataModal'), document.getElementById('dataModalBox'));
-        }
-
-        function confirmLoadSampleData() {
-            closeDataModal();
-            showModernMsgBox({
-                title: 'Muat Data Contoh?',
-                message: 'Aplikasi akan menambahkan beberapa data simulasi tagihan Air, Listrik, Laundry, dan Lain-lain agar Anda bisa langsung melihat semua grafik dan rekap.',
-                type: 'info',
-                confirmText: 'Muat Contoh',
-                onConfirm: () => {
-                    const samples = generateSampleData();
-                    expenses = expenses.concat(samples);
-                    saveData();
-                    if (isSupabaseConnected()) {
-                        supabaseUpsertItems(samples);
-                    }
-                    refreshApp();
-                    showToast('Data contoh berhasil ditambahkan!', 'success');
-                }
+            let text = `*REKAP TAGIHANKU*\n`;
+            text += `Periode: ${getPeriodLabelText()}\n`;
+            text += `Total Transaksi: ${list.length} catatan\n`;
+            text += `--------------------------------\n`;
+            cats.forEach(c => {
+                const sub = list.filter(e => e.type === c).reduce((s, e) => s + Number(e.amount), 0);
+                text += `- ${c}: ${formatRupiah(sub)}\n`;
             });
+            text += `--------------------------------\n`;
+            text += `*GRAND TOTAL: ${formatRupiah(grandTotal)}*\n`;
+
+            if (list.length) {
+                text += `\n*Rincian Transaksi:*\n`;
+                list.slice(0, 30).forEach((item, i) => {
+                    const info = getDateInfo(item.date);
+                    const name = item.customName ? `${item.type} (${item.customName})` : item.type;
+                    const note = item.note ? ` [${item.note}]` : '';
+                    text += `${i + 1}. ${info.dayName}, ${info.shortLabel} - ${name}: ${formatRupiah(item.amount)}${note}\n`;
+                });
+                if (list.length > 30) {
+                    text += `...dan ${list.length - 30} catatan lainnya.\n`;
+                }
+            }
+
+            document.getElementById('recapTextarea').value = text;
+            openModalAnim('recapTextModal', 'recapTextBox');
         }
 
-        function confirmClearAllData() {
-            closeDataModal();
-            showModernMsgBox({
-                title: 'Hapus Semua Data Tagihan?',
-                message: 'Seluruh catatan pengeluaran yang tersimpan akan dihapus permanen dari perangkat ini. Pastikan Anda sudah mengunduh laporan Excel (.xlsx) jika diperlukan.',
-                type: 'danger',
-                confirmText: 'Ya, Hapus Semua',
-                onConfirm: () => {
-                    expenses = [];
-                    saveData();
-                    if (isSupabaseConnected()) {
-                        supabaseDeleteAll();
-                    }
-                    resetFilters();
-                    refreshApp();
-                    showToast('Semua data tagihan telah dikosongkan.', 'info');
-                }
-            });
+        function closeRecapTextModal() {
+            closeModalAnim('recapTextModal', 'recapTextBox');
+        }
+
+        function copyRecapText() {
+            const ta = document.getElementById('recapTextarea');
+            if (!ta) return;
+            const ok = copyTextFallback(ta.value);
+            showToast(ok ? 'Rekap teks disalin! Siap ditempel ke WhatsApp.' : 'Gagal menyalin teks.', ok ? 'success' : 'error');
         }
 
         /**
          * =====================================================================
-         * INTEGRASI CLOUD SYNC SUPABASE (REST API TANPA DEPENDENSI BERAT)
+         * MODAL PENGATURAN DATA, SUPABASE & INSTALL PWA
          * =====================================================================
          */
-        function loadSupabaseConfig() {
-            try {
-                const raw = localStorage.getItem(SUPABASE_CFG_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && parsed.url && parsed.key) {
-                        supabaseConfig = {
-                            url: String(parsed.url).trim().replace(/\/+$/, ''),
-                            key: String(parsed.key).trim(),
-                            enabled: Boolean(parsed.enabled)
-                        };
-                    }
-                }
-            } catch (err) {
-                supabaseConfig = { url: '', key: '', enabled: false };
-            }
-            updateCloudStatusBadge(isSupabaseConnected() ? 'connected' : 'local');
+        function openDataModal() {
+            openModalAnim('dataModal', 'dataModalBox');
         }
 
-        function saveSupabaseConfig() {
-            try {
-                localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify(supabaseConfig));
-            } catch (err) {
-                console.warn('Gagal menyimpan konfigurasi Supabase:', err);
-            }
-        }
-
-        function isSupabaseConnected() {
-            return Boolean(supabaseConfig.enabled && supabaseConfig.url && supabaseConfig.key);
-        }
-
-        function toSupabaseRow(item) {
-            return {
-                id: Number(item.id),
-                date: item.date,
-                type: item.type,
-                custom_name: item.customName || '',
-                amount: Math.round(Number(item.amount) || 0),
-                note: item.note || ''
-            };
-        }
-
-        function fromSupabaseRow(row) {
-            return {
-                id: Number(row.id),
-                date: String(row.date || '').slice(0, 10),
-                type: row.type || 'Lain-lain',
-                customName: row.custom_name || '',
-                amount: Number(row.amount) || 0,
-                note: row.note || ''
-            };
-        }
-
-        function updateCloudStatusBadge(state) {
-            const dot = document.getElementById('headerCloudDot');
-            const text = document.getElementById('headerCloudText');
-            const btn = document.getElementById('headerCloudBtn');
-            if (!dot || !text || !btn) return;
-
-            if (state === 'syncing') {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
-                text.textContent = 'Sync...';
-                btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 transition active:scale-95';
-            } else if (state === 'connected') {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-                text.textContent = 'Cloud Aktif';
-                btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 transition active:scale-95';
-            } else if (state === 'error') {
-                dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
-                text.textContent = 'Offline';
-                btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 transition active:scale-95';
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
-                text.textContent = 'Lokal';
-                btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition active:scale-95';
-            }
-        }
-
-        async function supabaseRequest(path, options = {}) {
-            const url = `${supabaseConfig.url}/rest/v1/${path}`;
-            const headers = {
-                'apikey': supabaseConfig.key,
-                'Authorization': `Bearer ${supabaseConfig.key}`,
-                'Content-Type': 'application/json',
-                ...(options.headers || {})
-            };
-
-            const res = await fetch(url, {
-                method: options.method || 'GET',
-                headers,
-                body: options.body ? JSON.stringify(options.body) : undefined
-            });
-
-            if (!res.ok) {
-                const errText = await res.text();
-                throw new Error(`HTTP ${res.status}: ${errText}`);
-            }
-
-            const contentType = res.headers.get('content-type') || '';
-            if (contentType.includes('application/json')) {
-                return await res.json();
-            }
-            return null;
-        }
-
-        async function syncFromSupabase({ silent = false } = {}) {
-            if (!isSupabaseConnected()) return false;
-            updateCloudStatusBadge('syncing');
-            try {
-                const rows = await supabaseRequest(`${SUPABASE_TABLE}?select=*&order=date.desc,id.desc`);
-                if (Array.isArray(rows)) {
-                    expenses = rows.map(fromSupabaseRow);
-                    saveData();
-                    refreshApp();
-                }
-                updateCloudStatusBadge('connected');
-                if (!silent) showToast('Data berhasil disinkronkan dari Supabase!', 'success');
-                return true;
-            } catch (err) {
-                console.error('Supabase sync error:', err);
-                updateCloudStatusBadge('error');
-                if (!silent) showToast('Gagal sinkronisasi Supabase. Cek koneksi/tabel SQL.', 'error');
-                return false;
-            }
-        }
-
-        async function supabaseUpsertItems(items) {
-            if (!isSupabaseConnected() || !items || items.length === 0) return;
-            updateCloudStatusBadge('syncing');
-            try {
-                const payload = items.map(toSupabaseRow);
-                await supabaseRequest(SUPABASE_TABLE, {
-                    method: 'POST',
-                    headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-                    body: payload
-                });
-                updateCloudStatusBadge('connected');
-            } catch (err) {
-                console.error('Supabase upsert error:', err);
-                updateCloudStatusBadge('error');
-                showToast('Tersimpan di perangkat, tetapi gagal upload ke Supabase.', 'error');
-            }
-        }
-
-        async function supabaseDeleteItem(id) {
-            if (!isSupabaseConnected()) return;
-            updateCloudStatusBadge('syncing');
-            try {
-                await supabaseRequest(`${SUPABASE_TABLE}?id=eq.${Number(id)}`, {
-                    method: 'DELETE'
-                });
-                updateCloudStatusBadge('connected');
-            } catch (err) {
-                console.error('Supabase delete error:', err);
-                updateCloudStatusBadge('error');
-                showToast('Gagal menghapus data di Supabase.', 'error');
-            }
-        }
-
-        async function supabaseDeleteAll() {
-            if (!isSupabaseConnected()) return;
-            updateCloudStatusBadge('syncing');
-            try {
-                await supabaseRequest(`${SUPABASE_TABLE}?id=gt.0`, {
-                    method: 'DELETE'
-                });
-                updateCloudStatusBadge('connected');
-            } catch (err) {
-                console.error('Supabase delete all error:', err);
-                updateCloudStatusBadge('error');
-            }
+        function closeDataModal() {
+            closeModalAnim('dataModal', 'dataModalBox');
         }
 
         function openSupabaseModal() {
             const urlInput = document.getElementById('supaUrlInput');
             const keyInput = document.getElementById('supaKeyInput');
-            const banner = document.getElementById('supaStatusBanner');
-            const syncBtn = document.getElementById('supaSyncNowBtn');
-            const connectedActions = document.getElementById('supaConnectedActions');
-
-            urlInput.value = supabaseConfig.url || '';
-            keyInput.value = supabaseConfig.key || '';
-
             if (isSupabaseConnected()) {
-                banner.className = 'mb-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2';
-                banner.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span><span>Terhubung ke Supabase Cloud — Data HP &amp; Laptop otomatis sama.</span>';
-                syncBtn.classList.remove('hidden');
-                connectedActions.classList.remove('hidden');
+                urlInput.value = supabaseConfig.url;
+                keyInput.value = supabaseConfig.key;
             } else {
-                banner.className = 'mb-4 p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-2';
-                banner.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span><span>Mode Lokal — Hubungkan Supabase agar data HP &amp; Laptop sinkron.</span>';
-                syncBtn.classList.add('hidden');
-                connectedActions.classList.add('hidden');
+                urlInput.value = DEFAULT_SUPABASE_CONFIG.url || '';
+                keyInput.value = DEFAULT_SUPABASE_CONFIG.key || '';
             }
-
-            openAnimatedModal(document.getElementById('supabaseModal'), document.getElementById('supabaseModalBox'));
+            updateCloudStatusUI();
+            openModalAnim('supabaseModal', 'supabaseModalBox');
         }
 
         function closeSupabaseModal() {
-            closeAnimatedModal(document.getElementById('supabaseModal'), document.getElementById('supabaseModalBox'));
-        }
-
-        async function handleSupabaseConnect(event) {
-            event.preventDefault();
-            const url = document.getElementById('supaUrlInput').value.trim().replace(/\/+$/, '');
-            const key = document.getElementById('supaKeyInput').value.trim();
-            const btn = document.getElementById('supaConnectBtn');
-
-            if (!url.startsWith('https://') || !key) {
-                showToast('Masukkan Project URL (https://...) dan Anon Key yang valid.', 'error');
-                return;
-            }
-
-            const prevCfg = { ...supabaseConfig };
-            supabaseConfig = { url, key, enabled: true };
-            btn.disabled = true;
-            btn.textContent = 'Menghubungkan...';
-            updateCloudStatusBadge('syncing');
-
-            try {
-                const cloudRows = await supabaseRequest(`${SUPABASE_TABLE}?select=*&order=date.desc,id.desc`);
-                saveSupabaseConfig();
-                updateCloudStatusBadge('connected');
-                closeSupabaseModal();
-
-                if (Array.isArray(cloudRows) && cloudRows.length === 0 && expenses.length > 0) {
-                    showModernMsgBox({
-                        title: 'Supabase Terhubung!',
-                        message: `Tabel Cloud masih kosong, sedangkan ada ${expenses.length} catatan di perangkat ini. Upload data lokal ke Supabase sekarang agar muncul juga di perangkat lain?`,
-                        type: 'success',
-                        confirmText: 'Ya, Upload ke Cloud',
-                        cancelText: 'Biarkan Kosong',
-                        onConfirm: async () => {
-                            await supabaseUpsertItems(expenses);
-                            showToast('Seluruh data lokal berhasil diunggah ke Supabase!', 'success');
-                        }
-                    });
-                } else if (Array.isArray(cloudRows)) {
-                    expenses = cloudRows.map(fromSupabaseRow);
-                    saveData();
-                    refreshApp();
-                    showToast(`Terhubung! ${expenses.length} data tagihan disinkronkan dari Supabase.`, 'success');
-                }
-            } catch (err) {
-                console.error('Koneksi Supabase gagal:', err);
-                supabaseConfig = prevCfg;
-                updateCloudStatusBadge(isSupabaseConnected() ? 'connected' : 'local');
-                showToast('Gagal terhubung. Pastikan URL, Key, dan Script SQL sudah dijalankan.', 'error');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Simpan & Hubungkan';
-            }
-        }
-
-        async function manualSyncSupabase() {
-            closeSupabaseModal();
-            await syncFromSupabase({ silent: false });
-        }
-
-        async function uploadLocalToSupabase() {
-            if (!isSupabaseConnected()) return;
-            if (expenses.length === 0) {
-                showToast('Tidak ada data lokal untuk diunggah.', 'info');
-                return;
-            }
-            closeSupabaseModal();
-            await supabaseUpsertItems(expenses);
-            showToast(`${expenses.length} catatan lokal berhasil diunggah ke Supabase!`, 'success');
-        }
-
-        function disconnectSupabase() {
-            closeSupabaseModal();
-            showModernMsgBox({
-                title: 'Putuskan Sinkronisasi Supabase?',
-                message: 'Aplikasi akan kembali memakai penyimpanan lokal perangkat ini. Data yang sudah tersimpan di Supabase tidak akan dihapus.',
-                type: 'info',
-                confirmText: 'Ya, Putuskan',
-                onConfirm: () => {
-                    supabaseConfig.enabled = false;
-                    saveSupabaseConfig();
-                    updateCloudStatusBadge('local');
-                    showToast('Sinkronisasi Supabase diputuskan.', 'info');
-                }
-            });
-        }
-
-        function copySupabaseSql() {
-            const el = document.getElementById('supaSqlCode');
-            if (!el) return;
-            try {
-                el.select();
-                el.setSelectionRange(0, 99999);
-                document.execCommand('copy');
-                showToast('Script SQL berhasil disalin! Tempel di Supabase SQL Editor.', 'success');
-            } catch (err) {
-                showToast('Gagal menyalin otomatis, silakan salin manual.', 'error');
-            }
-        }
-
-        /**
-         * =====================================================================
-         * DUKUNGAN PWA (INSTALL APLIKASI DI CHROME HP)
-         * =====================================================================
-         */
-        function generateDefaultPwaIconPng() {
-            try {
-                const size = 192;
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-
-                ctx.beginPath();
-                ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
-                ctx.closePath();
-                ctx.fillStyle = '#e7e1d7';
-                ctx.fill();
-                ctx.save();
-                ctx.clip();
-
-                // Cahaya & Bulan
-                ctx.beginPath();
-                ctx.arc(size / 2, size * 0.6, size * 0.39, Math.PI, 0);
-                ctx.fillStyle = '#c4bdb2';
-                ctx.fill();
-                ctx.strokeStyle = '#fffdf0';
-                ctx.lineWidth = 5;
-                ctx.stroke();
-
-                // Rumput hijau
-                ctx.fillStyle = '#65a30d';
-                ctx.fillRect(18, size * 0.54, size - 36, 12);
-
-                // Planter putih
-                ctx.fillStyle = '#f7f5f2';
-                ctx.fillRect(14, size * 0.58, size - 28, 26);
-
-                // Bangku kayu
-                ctx.fillStyle = '#c2711b';
-                ctx.fillRect(8, size * 0.71, size - 16, 22);
-
-                // Label Tagihanku di bawah lingkaran
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-                ctx.fillRect(36, size * 0.81, size - 72, 22);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 16px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('Tagihanku', size / 2, size * 0.87);
-                ctx.restore();
-
-                // Bingkai putih luar
-                ctx.beginPath();
-                ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 6;
-                ctx.stroke();
-
-                return canvas.toDataURL('image/png');
-            } catch (err) {
-                return '';
-            }
-        }
-
-        function refreshPwaManifest(customIconUrl) {
-            try {
-                const iconSrc = customIconUrl || generateDefaultPwaIconPng();
-                if (iconSrc) {
-                    const fav = document.getElementById('faviconLink');
-                    const apple = document.getElementById('appleTouchIcon');
-                    if (fav) fav.href = iconSrc;
-                    if (apple) apple.href = iconSrc;
-                }
-
-                const manifestObj = {
-                    name: 'Tagihanku — Catatan & Rekap Tagihan',
-                    short_name: 'Tagihanku',
-                    description: 'Aplikasi modern pencatat tagihan Air, Listrik, Laundry & Lain-lain.',
-                    start_url: window.location.href.startsWith('http') ? './' : '/',
-                    display: 'standalone',
-                    background_color: '#f8fafc',
-                    theme_color: '#4f46e5',
-                    icons: iconSrc ? [
-                        { src: iconSrc, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                        { src: iconSrc, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ] : []
-                };
-
-                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(blob);
-                const linkEl = document.getElementById('pwaManifestLink');
-                if (linkEl) linkEl.href = manifestUrl;
-            } catch (err) {
-                console.warn('Gagal membuat manifest PWA:', err);
-            }
-        }
-
-        function initPwaSupport() {
-            let savedLogo = '';
-            try {
-                savedLogo = localStorage.getItem(LOGO_KEY) || '';
-            } catch (err) {
-                savedLogo = '';
-            }
-            refreshPwaManifest(savedLogo);
-
-            // Tangkap event resmi "Install App" dari Chrome Android / Desktop
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredInstallPrompt = e;
-            });
-
-            // Daftarkan Service Worker otomatis jika aplikasi sudah di-hosting di HTTPS
-            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {
-                    // Abaikan secara senyap jika sw.js belum diletakkan di server
-                });
-            }
+            closeModalAnim('supabaseModal', 'supabaseModalBox');
         }
 
         function openPwaInstallModal() {
             const badge = document.getElementById('pwaEnvBadge');
-            const installBtn = document.getElementById('pwaNativeInstallBtn');
-            const isHttps = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+            const btn = document.getElementById('pwaNativeInstallBtn');
+            const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
-            if (deferredInstallPrompt) {
-                badge.className = 'mb-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300';
-                badge.textContent = 'Browser mendukung install langsung! Klik tombol di bawah untuk memasang Tagihanku ke layar utama.';
-                installBtn.classList.remove('hidden');
-            } else if (!isHttps) {
-                badge.className = 'mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs font-semibold text-amber-800 dark:text-amber-300';
-                badge.textContent = 'Saat ini dibuka dari file lokal / preview non-HTTPS. Chrome HP hanya mengizinkan tombol "Install Aplikasi" jika dibuka lewat link HTTPS (misal Netlify Drop / GitHub Pages).';
-                installBtn.classList.add('hidden');
+            if (isStandalone) {
+                badge.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300';
+                badge.textContent = 'Tagihanku sudah terpasang dan berjalan sebagai Aplikasi di perangkat Anda!';
+            } else if (deferredPwaPrompt) {
+                badge.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300';
+                badge.textContent = 'Browser Anda siap menginstal Tagihanku secara langsung. Klik tombol biru di bawah!';
+                if (btn) btn.classList.remove('hidden');
+            } else if (isHttps) {
+                badge.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300';
+                badge.textContent = 'Anda sudah berada di halaman HTTPS! Ketuk menu titik tiga (⋮) di Chrome HP lalu pilih "Tambahkan ke layar utama / Install aplikasi".';
             } else {
-                badge.className = 'mb-4 p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-700 dark:text-indigo-300';
-                badge.textContent = 'Sudah berjalan di HTTPS! Jika tombol install otomatis belum muncul, pastikan file sw.js sudah berada di folder yang sama, atau pilih menu Chrome (⋮) → Tambahkan ke layar utama.';
-                installBtn.classList.add('hidden');
+                badge.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300';
+                badge.textContent = 'Anda membuka file secara lokal/preview. Untuk menginstal di Chrome HP, hosting dulu via HTTPS (gratis di Vercel / Netlify Drop).';
             }
 
-            openAnimatedModal(document.getElementById('pwaInstallModal'), document.getElementById('pwaInstallBox'));
+            openModalAnim('pwaInstallModal', 'pwaInstallBox');
         }
 
         function closePwaInstallModal() {
-            closeAnimatedModal(document.getElementById('pwaInstallModal'), document.getElementById('pwaInstallBox'));
+            closeModalAnim('pwaInstallModal', 'pwaInstallBox');
         }
 
         async function triggerPwaInstall() {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            const result = await deferredInstallPrompt.userChoice;
-            deferredInstallPrompt = null;
-            closePwaInstallModal();
-            if (result && result.outcome === 'accepted') {
-                showToast('Aplikasi Tagihanku sedang dipasang ke perangkat Anda!', 'success');
+            if (!deferredPwaPrompt) return;
+            deferredPwaPrompt.prompt();
+            const choice = await deferredPwaPrompt.userChoice;
+            deferredPwaPrompt = null;
+            const btn = document.getElementById('pwaNativeInstallBtn');
+            if (btn) btn.classList.add('hidden');
+            if (choice && choice.outcome === 'accepted') {
+                showToast('Tagihanku sedang dipasang ke layar utama!', 'success');
+                closePwaInstallModal();
             }
         }
 
         function downloadServiceWorkerFile() {
-            const swCode = `// Service Worker minimal agar Chrome HP memunculkan tombol Install Aplikasi (PWA)
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
-});
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
-});
-self.addEventListener('fetch', (event) => {
-  event.respondWith(fetch(event.request));
-});
-`;
+            const swCode = `const CACHE_NAME = 'tagihanku-pwa-v1';\nconst ASSETS = ['./', './index.html'];\n\nself.addEventListener('install', (event) => {\n  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));\n  self.skipWaiting();\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil(self.clients.claim());\n});\n\nself.addEventListener('fetch', (event) => {\n  if (event.request.method !== 'GET') return;\n  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));\n});\n`;
             const blob = new Blob([swCode], { type: 'application/javascript' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3184,50 +2898,204 @@ self.addEventListener('fetch', (event) => {
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('File sw.js berhasil diunduh! Simpan satu folder dengan index.html.', 'success');
+            showToast('File sw.js berhasil diunduh!', 'success');
+        }
+
+        function confirmLoadSampleData() {
+            closeDataModal();
+            openModernMsgBox({
+                type: 'info',
+                title: 'Tambahkan Data Contoh?',
+                text: 'Simulasi beberapa tagihan Air, Listrik, Laundry & Lain-lain akan ditambahkan agar Anda dapat melihat tampilan rekap bulanan dan tahunan.',
+                confirmText: 'Ya, Muat Contoh',
+                onConfirm: async () => {
+                    const samples = generateSampleData();
+                    expenses = [...samples, ...expenses];
+                    saveData();
+                    renderAll();
+                    showToast(`${samples.length} data contoh berhasil ditambahkan!`, 'success');
+                    if (isSupabaseConnected()) {
+                        try {
+                            await supabaseRequest(SUPABASE_TABLE, {
+                                method: 'POST',
+                                headers: { 'Prefer': 'resolution=merge-duplicates' },
+                                body: samples.map(mapRowToSupabase)
+                            });
+                        } catch (e) {
+                            // Abaikan jika gagal upload contoh
+                        }
+                    }
+                }
+            });
+        }
+
+        function confirmClearAllData() {
+            closeDataModal();
+            openModernMsgBox({
+                type: 'danger',
+                title: 'Hapus Semua Data Tagihan?',
+                text: 'Seluruh riwayat tagihan yang tercatat akan dikosongkan permanen (termasuk di Cloud jika sedang terhubung). Pastikan Anda sudah mengunduh backup Excel terlebih dahulu.',
+                confirmText: 'Ya, Hapus Semua',
+                onConfirm: async () => {
+                    expenses = [];
+                    saveData();
+                    renderAll();
+                    showToast('Seluruh data tagihan telah dikosongkan.', 'info');
+                    if (isSupabaseConnected()) {
+                        try {
+                            await supabaseRequest(`${SUPABASE_TABLE}?id=gt.0`, { method: 'DELETE' });
+                        } catch (e) {
+                            showToast('Data lokal kosong, gagal mengosongkan Cloud.', 'warning');
+                        }
+                    }
+                }
+            });
         }
 
         /**
          * =====================================================================
-         * INISIALISASI APLIKASI & EVENT LISTENER GLOBAL
+         * MODERN MESSAGE BOX & TOAST NOTIFICATIONS (TANPA ALERT/CONFIRM BAWAAN)
          * =====================================================================
          */
-        window.addEventListener('resize', updateResponsiveVisibility);
+        function openModalAnim(overlayId, boxId) {
+            const overlay = document.getElementById(overlayId);
+            const box = document.getElementById(boxId);
+            if (!overlay || !box) return;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            requestAnimationFrame(() => {
+                box.classList.remove('scale-95', 'opacity-0');
+                box.classList.add('scale-100', 'opacity-100');
+            });
+        }
 
-        // Tutup modal jika menekan tombol Escape
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeModernMsgBox();
-                closeEditModal();
-                closeRecapTextModal();
-                closeDataModal();
+        function closeModalAnim(overlayId, boxId) {
+            const overlay = document.getElementById(overlayId);
+            const box = document.getElementById(boxId);
+            if (!overlay || !box) return;
+            box.classList.remove('scale-100', 'opacity-100');
+            box.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }, 150);
+        }
+
+        function openModernMsgBox({ type = 'info', title = 'Konfirmasi', text = '', confirmText = 'Ya, Lanjutkan', onConfirm = null }) {
+            const iconEl = document.getElementById('msgModalIcon');
+            const titleEl = document.getElementById('msgModalTitle');
+            const textEl = document.getElementById('msgModalText');
+            const confirmBtn = document.getElementById('msgModalConfirmBtn');
+
+            titleEl.textContent = title;
+            textEl.textContent = text;
+            confirmBtn.textContent = confirmText;
+
+            if (type === 'danger') {
+                iconEl.className = 'w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-400 flex items-center justify-center shrink-0';
+                iconEl.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
+                confirmBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-md transition active:scale-95';
+            } else {
+                iconEl.className = 'w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400 flex items-center justify-center shrink-0';
+                iconEl.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                confirmBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md transition active:scale-95';
             }
+
+            currentConfirmCallback = onConfirm;
+            confirmBtn.onclick = async () => {
+                const cb = currentConfirmCallback;
+                closeModernMsgBox();
+                if (typeof cb === 'function') await cb();
+            };
+
+            openModalAnim('modernMsgModal', 'modernMsgBox');
+        }
+
+        function closeModernMsgBox() {
+            currentConfirmCallback = null;
+            closeModalAnim('modernMsgModal', 'modernMsgBox');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const styles = {
+                success: {
+                    wrap: 'bg-emerald-600 text-white',
+                    icon: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>'
+                },
+                error: {
+                    wrap: 'bg-rose-600 text-white',
+                    icon: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>'
+                },
+                warning: {
+                    wrap: 'bg-amber-500 text-white',
+                    icon: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>'
+                },
+                info: {
+                    wrap: 'bg-slate-900 dark:bg-indigo-600 text-white',
+                    icon: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+                }
+            };
+
+            const s = styles[type] || styles.info;
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold ${s.wrap} transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `${s.icon}<span class="flex-1 leading-snug">${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+                toast.classList.add('translate-y-0', 'opacity-100');
+            });
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        /**
+         * =====================================================================
+         * INISIALISASI APLIKASI SAAT HALAMAN SIAP
+         * =====================================================================
+         */
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
         });
 
-        window.onload = function () {
+        window.addEventListener('resize', handleResponsiveLayout);
+
+        document.addEventListener('DOMContentLoaded', async () => {
             initTheme();
             initAppLogo();
-            initPwaSupport();
+            registerPwaServiceWorker();
             loadSupabaseConfig();
-            loadData();
+            updateCloudStatusUI();
+            loadLocalData();
 
-            // Set tanggal default hari ini & pilihan awal kategori
-            document.getElementById('inputDate').value = getTodayDateString();
-            updateSelectedDayPreview();
-            selectCategory('Air');
-
-            // Inisialisasi tab & tampilan responsif HP/Laptop
-            switchTab('ringkasan');
-            updateResponsiveVisibility();
-
-            // Render seluruh rekap
-            refreshApp();
-
-            // Tarik data terbaru dari Supabase jika sudah terhubung
-            if (isSupabaseConnected()) {
-                syncFromSupabase({ silent: true });
+            // Set tanggal awal ke hari ini
+            const inputDate = document.getElementById('inputDate');
+            if (inputDate) {
+                inputDate.value = getTodayIso();
+                updateSelectedDayPreview();
             }
-        };
+
+            selectCategory('Air');
+            renderPresetChips();
+            switchTab('ringkasan');
+            handleResponsiveLayout();
+            renderAll();
+
+            // Jika Cloud Supabase aktif, langsung tarik data terbaru & aktifkan Auto-Sync
+            if (isSupabaseConnected()) {
+                startAutoSyncListeners();
+                await syncFromSupabase({ silent: true });
+            }
+        });
     </script>
 </body>
 </html>
